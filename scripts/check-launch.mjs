@@ -1,14 +1,9 @@
+import "./load-env.mjs";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 const root = process.cwd();
-const required = [
-  "ADMIN_PASSWORD",
-  "ADMIN_SESSION_SECRET",
-  "GITHUB_TOKEN",
-  "GITHUB_REPO",
-  "GITHUB_BRANCH",
-];
+const required = ["ADMIN_PASSWORD", "ADMIN_SESSION_SECRET", "DATABASE_URL"];
 const missingEnv = required.filter(
   (key) =>
     !process.env[key] ||

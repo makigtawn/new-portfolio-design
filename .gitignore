@@ -11,3 +11,7 @@ qa/
 .env*
 !.env.example
 !.env.test.example
+
+# Runtime data and database backups must never be committed.
+data/
+backups/
