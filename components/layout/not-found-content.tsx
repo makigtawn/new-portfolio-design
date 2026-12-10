@@ -1,25 +1,8 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { getPublishedSiteContent } from "@/src/lib/content/load";
-import { DatabaseConfigurationError } from "@/src/lib/database-config";
-
-export async function NotFoundContent() {
-  let content;
-  try {
-    content = await getPublishedSiteContent();
-  } catch (error) {
-    // Next also renders this component while building its global error page.
-    // That error document must not require database configuration to exist.
-    if (!(error instanceof DatabaseConfigurationError)) throw error;
-    return (
-      <main>
-        <h1>Website temporarily unavailable</h1>
-        <p>The website database is not configured. Please try again later.</p>
-      </main>
-    );
-  }
-
+// Next.js also renders this shared boundary when prerendering /_global-error.
+// Error UI must not query the database it may be reporting as unavailable.
+export function NotFoundContent() {
   return (
     <>
       <main
@@ -46,11 +29,6 @@ export async function NotFoundContent() {
           </Link>
         </div>
       </main>
-      <SiteFooter
-        profile={content.profile}
-        navigation={content.navigation}
-        section={content.sections?.find((item) => item.id === "contact")}
-      />
     </>
   );
 }

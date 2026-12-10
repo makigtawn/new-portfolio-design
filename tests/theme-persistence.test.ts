@@ -1,3 +1,5 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import {
   afterAll,
   beforeAll,
@@ -167,6 +169,40 @@ describe.skipIf(!testUrl)("theme persistence with isolated PostgreSQL", () => {
     await expect(database.publishDraft(invalid)).rejects.toThrow("requires");
     expect(await prisma.revision.count()).toBe(2);
   });
+  it("seeds a clean database idempotently and preserves existing edited content", async () => {
+    const seedDatabase = () =>
+      promisify(execFile)(process.execPath, ["prisma/seed.mjs"], {
+        cwd: process.cwd(),
+        env: { ...process.env, DATABASE_URL: testUrl! },
+      });
+    await seedDatabase();
+    const initial = await prisma.siteDocument.findUniqueOrThrow({
+      where: { id: "site" },
+    });
+    expect(siteContentSchema.parse(initial.content)).toEqual(
+      siteContentSchema.parse(seed),
+    );
+    expect(siteContentSchema.parse(initial.publishedContent)).toEqual(
+      siteContentSchema.parse(seed),
+    );
+    const edited = siteContentSchema.parse(initial.content);
+    edited.profile.name = "Preserved owner edit";
+    await database.saveDraft(edited);
+    const before = await prisma.siteDocument.findUniqueOrThrow({
+      where: { id: "site" },
+    });
+    const revisionCount = await prisma.revision.count();
+    const auditCount = await prisma.auditLog.count();
+    await seedDatabase();
+    await seedDatabase();
+    expect(await prisma.siteDocument.count()).toBe(1);
+    expect(
+      await prisma.siteDocument.findUniqueOrThrow({ where: { id: "site" } }),
+    ).toEqual(before);
+    expect(await prisma.revision.count()).toBe(revisionCount);
+    expect(await prisma.auditLog.count()).toBe(auditCount);
+  });
+
   it("stores and serves sanitized uploaded bytes immediately without public build assets", async () => {
     const sharp = (await import("sharp")).default;
     const upload = (await import("@/app/api/admin/upload/route")).POST;
