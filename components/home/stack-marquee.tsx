@@ -1,43 +1,27 @@
-const categories = [
-  {
-    title: "Frontend",
-    skills: [
-      "TypeScript",
-      "React",
-      "Next.js",
-      "Accessible UI",
-      "Tailwind CSS",
-      "shadcn/ui",
-    ],
-  },
-  {
-    title: "Backend & fundamentals",
-    skills: ["Node.js", "REST APIs", "Zod", "C++", "Data structures"],
-  },
-  {
-    title: "Tooling & testing",
-    skills: ["Git", "GitHub", "GitHub Actions", "Vitest", "Playwright"],
-  },
-  {
-    title: "AI integration",
-    skills: ["Gemini API", "Structured outputs", "AI integrations"],
-  },
-];
+import { DEFAULT_SKILL_GROUPS } from "@/src/lib/content/sections";
 
-export function StackMarquee() {
+export function StackMarquee({
+  content,
+}: {
+  content: import("@/src/lib/content/schema").SiteContent;
+}) {
+  const categories =
+    content.skillGroups?.slice().sort((a, b) => a.sortOrder - b.sortOrder) ??
+    DEFAULT_SKILL_GROUPS;
+  const section = content.sections?.find((item) => item.id === "skills");
   return (
     <section
       id="skills"
       aria-labelledby="skills-heading"
       className="border-line border-y"
     >
-      <div className="mx-auto grid w-[min(calc(100%-2.5rem),75rem)] gap-8 py-12 md:w-[min(calc(100%-5rem),75rem)] md:grid-cols-[minmax(12rem,0.55fr)_1fr] md:py-16">
-        <div>
-          <p className="eyebrow">Tools &amp; practice</p>
-          <h2 id="skills-heading" className="sr-only">
-            Tools and practice
-          </h2>
-        </div>
+      <div className="site-container py-12 md:py-16">
+        <h2 id="skills-heading" className="mb-5">
+          {section?.title ?? "Tools and practice"}
+        </h2>
+        {section?.subtitle ? (
+          <p className="text-muted mb-5">{section.subtitle}</p>
+        ) : null}
         <div className="grid gap-6 sm:grid-cols-2">
           {categories.map((category) => (
             <div key={category.title}>

@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { getSiteContent } from "@/src/lib/content/load";
+import { getPublishedSiteContent } from "@/src/lib/content/load";
 
 export const metadata: Metadata = {
   title: "Something went wrong",
   robots: { index: false, follow: false },
 };
 
-export default function ErrorPage() {
-  const content = getSiteContent();
+export default async function ErrorPage() {
+  const content = await getPublishedSiteContent();
 
   return (
     <>

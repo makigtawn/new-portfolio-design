@@ -1,11 +1,11 @@
 {
+  "_comment": "Portfolio content. Project descriptions are based on the actual project details provided. Add verified repository links, dates, and technologies before publishing.",
   "profile": {
     "name": "Meklit Girmaw",
-    "role": "Full-stack developer",
-    "proofPoint": "Focused on TypeScript, Next.js, validated APIs, and automated testing.",
-    "bio": "I am a full-stack developer working with React, Next.js, TypeScript, and Node.js. I care about clear data boundaries, accessible interfaces, and verifying behavior with automated unit and end-to-end tests.",
+    "role": "Full-stack Developer",
+    "bio": "I'm a full-stack developer who enjoys building practical software and understanding how things work behind the scenes. I work across frontend and backend development, from designing interfaces to building APIs and working with databases. I'm also interested in AI engineering and building tools that make everyday work easier.",
     "location": "Bahir Dar, Ethiopia",
-    "availability": "Open to remote and hybrid opportunities",
+    "availability": "Open to remote and part-time opportunities",
     "email": "meklitgirmaw@gmail.com",
     "socials": [
       {
@@ -21,20 +21,24 @@
         "url": "https://x.com/makigtawn"
       },
       {
-        "label": "Instagram",
-        "url": "https://www.instagram.com/makigtawn"
+        "label": "Discord",
+        "url": "https://discord.com/users/makigtawn"
+      },
+      {
+        "label": "Telegram",
+        "url": "https://t.me/makigtawn"
       }
     ],
     "photo": {
-      "src": "/avatar-mark.svg",
-      "alt": "MG monogram mark for Meklit Girmaw"
+      "src": "/meklit.jpg",
+      "alt": "Meklit Girmaw"
     }
   },
   "hero": {
     "headline": "I build software\nthat solves real problems.",
-    "subline": "Building full-stack web applications and AI-assisted workflows from schema design to deployment.",
+    "subline": "Full-stack development, practical tools, and AI-powered applications. I enjoy turning ideas into working products.",
     "primaryCta": {
-      "label": "See what I've built",
+      "label": "Explore my work",
       "href": "#work"
     },
     "secondaryCta": {
@@ -42,37 +46,209 @@
       "href": "#contact"
     }
   },
+  "navigation": [
+    { "label": "Work", "href": "/#work", "visible": true, "sortOrder": 0 },
+    { "label": "About", "href": "/#about", "visible": true, "sortOrder": 1 },
+    { "label": "Contact", "href": "/#contact", "visible": true, "sortOrder": 2 }
+  ],
+  "sections": [
+    {
+      "id": "work",
+      "title": "Small details. Useful outcomes.",
+      "subtitle": "A few projects exploring reliable systems, thoughtful interfaces, and better everyday workflows.",
+      "visible": true,
+      "sortOrder": 0
+    },
+    {
+      "id": "about",
+      "title": "Curious about how the pieces fit together.",
+      "subtitle": "I like building software that feels clear to use and solid underneath.",
+      "visible": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "skills",
+      "title": "Tools I use to make useful things.",
+      "subtitle": "A practical set of tools for building, testing, and understanding software.",
+      "visible": true,
+      "sortOrder": 2
+    },
+    {
+      "id": "services",
+      "title": "Useful from first sketch to release.",
+      "subtitle": "Bring a focused problem, a rough idea, or a product that needs a steadier next step.",
+      "visible": true,
+      "sortOrder": 3
+    },
+    {
+      "id": "contact",
+      "title": "Have something useful to make?",
+      "subtitle": "Tell me what you are working through. A few clear details are a good place to begin.",
+      "visible": true,
+      "sortOrder": 4
+    }
+  ],
+  "skillGroups": [
+    {
+      "title": "Frontend",
+      "skills": [
+        "TypeScript",
+        "React",
+        "Next.js",
+        "Accessible UI",
+        "Tailwind CSS",
+        "shadcn/ui"
+      ],
+      "sortOrder": 0
+    },
+    {
+      "title": "Backend & fundamentals",
+      "skills": ["Node.js", "REST APIs", "Zod", "C++", "Data structures"],
+      "sortOrder": 1
+    },
+    {
+      "title": "Tooling & testing",
+      "skills": ["Git", "GitHub", "GitHub Actions", "Vitest", "Playwright"],
+      "sortOrder": 2
+    },
+    {
+      "title": "AI integration",
+      "skills": ["Gemini API", "Structured outputs", "AI integrations"],
+      "sortOrder": 3
+    }
+  ],
+  "approachSteps": [
+    {
+      "number": "01",
+      "title": "Listen for the real problem",
+      "copy": "Understand the people, constraints, and workarounds behind the request.",
+      "sortOrder": 0
+    },
+    {
+      "number": "02",
+      "title": "Make the path clear",
+      "copy": "Shape a small, testable plan around the outcome that matters most.",
+      "sortOrder": 1
+    },
+    {
+      "number": "03",
+      "title": "Build, learn, refine",
+      "copy": "Ship useful increments, check the details, and leave the system easier to extend.",
+      "sortOrder": 2
+    }
+  ],
   "projects": [
     {
-      "slug": "clinic-queue-manager",
-      "title": "Clinic Queue Manager",
-      "summary": "A C++ queue management prototype exploring patient check-in order and urgent priority handling.",
-      "role": "Backend developer · Data structures and algorithms",
-      "stack": ["C++", "STL", "Data structures", "Algorithms"],
-      "year": "2025",
-      "problem": "Manual paper patient lists make it difficult for clinic staff to maintain an accurate check-in order when multiple patients arrive together or urgent cases need priority.",
-      "approach": "Modeled patient arrivals using standard FIFO queues alongside priority handling for urgent cases, focusing on explicit data structure choices and predictable lookup and completion operations.",
-      "outcome": "Implemented a C++ prototype supporting patient check-in, urgent priority insertion, record search, and appointment completion.",
+      "slug": "askuala-link",
+      "title": "Askuala Link",
+      "summary": "An AI-powered social media content management platform that helps teams create, organize, and review content for multiple social media platforms.",
+      "role": "Full-stack Developer · AI Integration",
+      "stack": [
+        "React",
+        "Vite",
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "Gemini API"
+      ],
+      "year": "2026",
+      "problem": "Managing social media content across multiple platforms requires a lot of repetitive work. Teams need to prepare content, adapt it for different platforms, manage publishing schedules, and maintain consistency across languages.",
+      "approach": "Built a content management workflow that uses AI to help generate social media drafts from campaign ideas. The platform supports English and Amharic content, multiple social media platforms, content review, and scheduling with both Gregorian and Ethiopian calendars.",
+      "outcome": "Developed a full-stack platform that brings content creation, AI-assisted writing, and content management into one workspace. Generated content remains editable and requires human review before publishing.",
+      "metric": "No verified performance metrics available yet.",
       "cover": {
-        "src": "/work/clinic-queue.svg",
-        "alt": "Concept wireframe illustrating a clinic patient queue sequence and priority status"
+        "src": "/work/askuala.png",
+        "alt": "Askuala Link social media content management platform"
       },
       "links": [],
       "featured": true
     },
     {
-      "slug": "social-media-agent",
-      "title": "Social Media Agent",
-      "summary": "A Next.js and Gemini API prototype that generates structured social media drafts from a validated brief for human review.",
-      "role": "Full-stack developer · AI integration",
-      "stack": ["TypeScript", "Gemini API", "Next.js", "Zod"],
+      "slug": "clinic-queue-manager",
+      "title": "Clinic Queue Manager",
+      "summary": "A patient queue management system designed to organize clinic visits and make patient handling easier.",
+      "role": "Backend Developer · Data Structures and Algorithms",
+      "stack": ["C++", "STL", "Data Structures", "Algorithms"],
       "year": "2025",
-      "problem": "Drafting social media posts for multiple platforms from a campaign brief often requires repetitive research, formatting, and manual checks across channels.",
-      "approach": "Validated incoming campaign briefs with Zod before calling the Gemini API to produce structured draft options, keeping a manual review step between generation and publishing.",
-      "outcome": "Built a prototype workflow generating multiple editable draft options per brief with schema validation before review.",
+      "problem": "Managing patient queues manually can become confusing, especially when several patients arrive at the same time or urgent cases need attention.",
+      "approach": "Used queue data structures to organize patient arrivals and priority handling to manage urgent cases. Focused on implementing the core logic efficiently and understanding how different data structures apply to real-world problems.",
+      "outcome": "Built a C++ prototype supporting patient registration, queue management, priority handling, searching, and appointment completion.",
+      "metric": "No verified performance metrics available yet.",
       "cover": {
-        "src": "/work/social-agent.svg",
-        "alt": "Concept wireframe showing a campaign brief alongside reviewed draft options"
+        "src": "/work/clinic.png",
+        "alt": "Clinic patient queue management system"
+      },
+      "links": [],
+      "featured": true
+    },
+    {
+      "slug": "music-playlist-manager",
+      "title": "Music Playlist Manager",
+      "summary": "A music playlist management application developed as part of a Data Structures and Algorithms assignment.",
+      "role": "Software Developer · Academic Project",
+      "stack": ["C++", "Data Structures", "Algorithms"],
+      "year": "2025",
+      "problem": "Managing music collections requires organizing songs, maintaining playlists, and providing ways to navigate and interact with stored tracks.",
+      "approach": "Applied data structures and algorithm concepts to organize music tracks and implement playlist management functionality.",
+      "outcome": "Developed a music playlist manager as a practical application of data structures and algorithms learned through coursework.",
+      "metric": "Academic project. No performance metrics available.",
+      "cover": {
+        "src": "/work/dsa.png",
+        "alt": "Music Playlist Manager data structures and algorithms project"
+      },
+      "links": [],
+      "featured": true
+    },
+    {
+      "slug": "devbrain",
+      "title": "DevBrain",
+      "summary": "A personal knowledge management tool for developers to save bugs, solutions, and useful code snippets so they can learn from past problems instead of solving the same issues repeatedly.",
+      "role": "Software Developer · Developer Tools",
+      "stack": ["TypeScript", "AI Agent"],
+      "year": "2026",
+      "problem": "Developers sometimes encounter the same bugs multiple times. They might find a solution, forget how they fixed it, and spend time researching and debugging the same issue again.",
+      "approach": "Designed a workspace where developers can document bugs, save their solutions, store useful code snippets, and build a personal technical knowledge base. The platform also includes an AI agent that can search for information based on the developer's input.",
+      "outcome": "A developer-focused tool designed to make debugging knowledge reusable and help developers remember solutions, learn from previous mistakes, and find relevant technical information.",
+      "metric": "No verified performance metrics available yet.",
+      "cover": {
+        "src": "/work/devbrain.png",
+        "alt": "DevBrain developer knowledge management tool"
+      },
+      "links": [],
+      "featured": true
+    },
+    {
+      "slug": "strata",
+      "title": "Strata",
+      "summary": "A hiring platform designed to connect employers and job seekers through a dedicated recruitment platform.",
+      "role": "Software Developer",
+      "stack": ["TypeScript", "React"],
+      "year": "2026",
+      "problem": "Recruitment involves connecting suitable candidates with available opportunities and managing the hiring process.",
+      "approach": "Working on a platform focused on bringing hiring-related activities into one place.",
+      "outcome": "A hiring platform project focused on making recruitment and job discovery more accessible.",
+      "metric": "No verified performance metrics available yet.",
+      "cover": {
+        "src": "/work/strata.png",
+        "alt": "Strata hiring platform"
+      },
+      "links": [],
+      "featured": true
+    },
+    {
+      "slug": "location-coffee",
+      "title": "Location Coffee",
+      "summary": "A website project for a local coffee shop, designed to establish its online presence and showcase its brand.",
+      "role": "Frontend Developer · Web Development",
+      "stack": ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+      "year": "2026",
+      "problem": "Local businesses need an online presence where customers can discover their brand, explore what they offer, and find useful information about the business.",
+      "approach": "Focused on creating a responsive website with a warm visual identity, clear content structure, and a mobile-first experience that reflects the coffee shop's atmosphere.",
+      "outcome": "Developed a modern website for Location Coffee Bar with an emphasis on visual presentation, usability, and responsive design.",
+      "metric": "No verified performance metrics available yet.",
+      "cover": {
+        "src": "/work/location.png",
+        "alt": "Location Coffee Bar website"
       },
       "links": [],
       "featured": true
@@ -80,44 +256,56 @@
   ],
   "experience": [
     {
-      "company": "Independent practice",
-      "role": "Full-stack developer",
-      "period": "2024 - Present",
+      "company": "Askuala Link",
+      "role": "Full-stack Developer",
+      "period": "2026",
       "highlights": [
-        "Built full-stack Next.js and TypeScript projects with Zod validation, session authentication, and automated Vitest and Playwright coverage.",
-        "Prototyped structured AI workflows integrating the Gemini API with schema validation and human review steps."
+        "Worked on a full-stack social media content management platform.",
+        "Integrated AI-assisted content generation using the Gemini API.",
+        "Worked with frontend development, backend APIs, and PostgreSQL."
       ]
     },
     {
-      "company": "Project-based learning",
-      "role": "Software developer",
+      "company": "Independent Practice",
+      "role": "Full-stack Developer",
+      "period": "2024 - Present",
+      "highlights": [
+        "Building practical software projects across frontend and backend development.",
+        "Working with databases, APIs, and modern web technologies.",
+        "Exploring AI integrations and developer-focused tools."
+      ]
+    },
+    {
+      "company": "Project-based Learning",
+      "role": "Software Developer",
       "period": "2022 - 2024",
       "highlights": [
-        "Practiced algorithms, data structures, and systems fundamentals through C++ assignments and personal builds.",
-        "Developed foundational frontend and backend web development skills with React, TypeScript, and Node.js."
+        "Practiced programming through academic assignments and personal projects.",
+        "Applied C++ data structures and algorithms to practical problems.",
+        "Developed problem-solving skills through building and debugging software."
       ]
     }
   ],
   "services": [
     {
-      "title": "Full-stack development",
-      "description": "Building responsive web applications with TypeScript, React, Next.js, and Node.js API routes."
+      "title": "Full-stack Development",
+      "description": "Building web applications, from frontend interfaces and backend APIs to database design and integration."
     },
     {
-      "title": "AI-powered workflows",
-      "description": "Integrating structured AI outputs and validation pipelines into practical web interfaces."
+      "title": "AI-powered Applications",
+      "description": "Integrating AI capabilities into applications to build useful tools and improve existing workflows."
     },
     {
-      "title": "Frontend development",
-      "description": "Creating accessible, responsive interfaces with semantic HTML, Tailwind CSS, and keyboard support."
+      "title": "Frontend Development",
+      "description": "Creating responsive, accessible interfaces with attention to usability, structure, and visual details."
     }
   ],
   "seo": {
     "siteTitle": "Meklit Girmaw | Full-stack Developer",
-    "description": "Full-stack developer building TypeScript and Next.js web applications, validated APIs, and AI-assisted workflows.",
+    "description": "Meklit Girmaw is a full-stack developer building web applications, AI-powered tools, and practical software solutions.",
     "ogImage": {
       "src": "/opengraph-image",
-      "alt": "Meklit Girmaw's developer portfolio preview"
+      "alt": "Meklit Girmaw developer portfolio preview"
     }
   }
 }

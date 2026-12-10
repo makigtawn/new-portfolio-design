@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
-@theme {
-  --color-paper: #f6f3ee;
-  --color-ink: #1b1a17;
-  --color-muted: #635f58;
-  --color-accent: #b4532a;
-  --color-line: #dcd7ce;
-  --color-control-line: #857f75;
-  --color-wash: #eeebe5;
+@theme inline {
+  --color-paper: var(--theme-background);
+  --color-ink: var(--theme-foreground);
+  --color-muted: var(--theme-muted);
+  --color-accent: var(--theme-accent);
+  --color-accent-foreground: var(--theme-accentForeground);
+  --color-line: var(--theme-border);
+  --color-control-line: var(--theme-controlBorder);
+  --color-wash: var(--theme-surface);
+  --color-success: var(--theme-success);
+  --color-warning: var(--theme-warning);
+  --color-danger: var(--theme-danger);
   --font-sans: var(--font-lexend);
   --animate-hero-rise: hero-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-hero-follow: hero-follow 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -53,13 +57,13 @@
   html {
     position: relative;
     scroll-behavior: auto;
-    background: var(--color-paper);
-    color-scheme: light;
+    background: var(--theme-background);
   }
-  body {
+  body,
+  .theme-scope {
     margin: 0;
-    background: var(--color-paper);
-    color: var(--color-ink);
+    background: var(--theme-background);
+    color: var(--theme-foreground);
     font-family: var(--font-lexend);
     font-size: 1rem;
     line-height: 1.65;
@@ -74,16 +78,25 @@
   }
   a {
     color: inherit;
-    text-decoration-color: var(--color-accent);
+    text-decoration-color: var(--theme-accent);
     text-underline-offset: 0.2em;
   }
   button,
   input,
+  select,
   textarea {
     font: inherit;
   }
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: color-mix(in srgb, var(--theme-foreground) 35%, transparent);
+  }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--theme-accent);
     outline-offset: 3px;
   }
   @media (forced-colors: active) {
@@ -104,7 +117,7 @@
 }
 
 @utility eyebrow {
-  color: var(--color-muted);
+  color: var(--theme-muted);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -143,16 +156,24 @@
 }
 @utility field-control {
   width: 100%;
-  border: 1px solid var(--color-control-line);
+  min-height: 2.75rem;
+  border: 1px solid var(--theme-controlBorder);
   border-radius: 6px;
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--theme-background);
+  color: var(--theme-foreground);
   font-size: 1rem;
-  padding: 0.75rem 0.9rem;
+  line-height: 1.5;
+  padding: 0.65rem 0.9rem;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+  &[aria-invalid="true"] {
+    border-color: var(--theme-accent);
+  }
 }
 @utility placeholder-muted {
   &::placeholder {
-    color: var(--color-muted);
+    color: var(--theme-muted);
   }
 }
 @utility admin-textarea {
@@ -172,8 +193,8 @@
   left: 0.75rem;
   transform: translateY(-160%);
   border-radius: 4px;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--theme-foreground);
+  color: var(--theme-background);
   padding: 0.65rem 0.9rem;
   transition: transform 180ms ease;
 }
@@ -195,11 +216,12 @@
   margin: 0;
   margin-block-start: 0.5rem;
   padding: 0.5rem;
-  border: 1px solid var(--color-control-line);
+  border: 1px solid var(--theme-controlBorder);
   border-radius: 0.5rem;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  box-shadow: 0 12px 32px rgb(27 26 23 / 0.08);
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  box-shadow: 0 12px 32px
+    color-mix(in srgb, var(--theme-foreground) 8%, transparent);
   overflow: auto;
   opacity: 0;
   translate: 0 -0.35rem;
@@ -224,7 +246,7 @@
 }
 
 .site-menu::backdrop {
-  background: rgb(27 26 23 / 0.14);
+  background: color-mix(in srgb, var(--theme-foreground) 14%, transparent);
 }
 
 @media (width >= 48rem) {
@@ -243,7 +265,7 @@
     border: 0;
     border-radius: 0;
     background: transparent;
-    color: var(--color-muted);
+    color: var(--theme-muted);
     box-shadow: none;
     overflow: visible;
     opacity: 1;
@@ -254,4 +276,9 @@
   .site-menu::backdrop {
     display: none;
   }
+}
+
+/* Inverse footer controls use the inverse foreground for visible focus. */
+footer :focus-visible {
+  outline-color: var(--theme-background);
 }

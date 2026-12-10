@@ -22,10 +22,13 @@ export function ProjectMedia({ cover }: { cover: Project["cover"] }) {
     <motion.div
       ref={ref}
       style={{ opacity, scale }}
-      className="project-media-initial border-line bg-wash relative overflow-hidden rounded-md border motion-reduce:!scale-100 motion-reduce:!opacity-100"
+      className="site-media project-media-initial border-line bg-wash relative overflow-hidden rounded-md border motion-reduce:!scale-100 motion-reduce:!opacity-100"
     >
       <Image
         src={cover.src}
+        style={{
+          objectPosition: `${(cover.focalX ?? 0.5) * 100}% ${(cover.focalY ?? 0.5) * 100}%`,
+        }}
         alt={cover.alt}
         width={1200}
         height={900}

@@ -1,12 +1,16 @@
+export const dynamic = "force-dynamic";
+import { normalizeTheme } from "@/src/lib/theme/schema";
 import { ImageResponse } from "next/og";
-import { getSiteContent } from "@/src/lib/content/load";
+import { getPublishedSiteContent } from "@/src/lib/content/load";
 
 export const alt = "Developer portfolio social preview";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
-  const content = getSiteContent();
+export default async function OpenGraphImage() {
+  const content = await getPublishedSiteContent({ allowPreview: false });
+  const theme = normalizeTheme(content.theme);
+  const colors = theme.colors[theme.mode === "dark" ? "dark" : "light"];
   return new ImageResponse(
     <div
       style={{
@@ -16,9 +20,9 @@ export default function OpenGraphImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "72px",
-        background: "#F6F3EE",
-        color: "#1B1A17",
-        border: "1px solid #DCD7CE",
+        background: colors.background,
+        color: colors.foreground,
+        border: `1px solid ${colors.border}`,
       }}
     >
       <div
@@ -26,7 +30,7 @@ export default function OpenGraphImage() {
           display: "flex",
           alignItems: "center",
           gap: "16px",
-          color: "#635F58",
+          color: colors.muted,
           fontSize: 22,
           letterSpacing: "3px",
           textTransform: "uppercase",
@@ -45,16 +49,13 @@ export default function OpenGraphImage() {
         >
           {content.profile.name}
         </div>
-        <div style={{ color: "#B4532A", fontSize: 30 }}>
-          {content.profile.proofPoint}
-        </div>
       </div>
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           fontSize: 21,
-          color: "#635F58",
+          color: colors.muted,
         }}
       >
         <span>{content.seo.siteTitle}</span>

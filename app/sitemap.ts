@@ -1,10 +1,11 @@
+export const dynamic = "force-dynamic";
 import type { MetadataRoute } from "next";
-import { getSiteContent } from "@/src/lib/content/load";
+import { getPublishedSiteContent } from "@/src/lib/content/load";
 import { getSiteUrl } from "@/src/lib/site-url";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
-  const content = getSiteContent();
+  const content = await getPublishedSiteContent();
   return [
     {
       url: new URL("/", base).toString(),

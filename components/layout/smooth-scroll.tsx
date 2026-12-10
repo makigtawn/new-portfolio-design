@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
-export function SmoothScroll() {
+export function SmoothScroll({ enabled = true }: { enabled?: boolean }) {
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let lenis: Lenis | null = null;
     const syncPreference = () => {
-      if (reduceMotion.matches) {
+      if (!enabled || reduceMotion.matches) {
         lenis?.destroy();
         lenis = null;
       } else if (!lenis) {
@@ -22,7 +22,7 @@ export function SmoothScroll() {
       reduceMotion.removeEventListener("change", syncPreference);
       lenis?.destroy();
     };
-  }, []);
+  }, [enabled]);
 
   return null;
 }

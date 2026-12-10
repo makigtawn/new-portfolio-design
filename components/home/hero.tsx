@@ -1,16 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDownRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import type { SiteContent } from "@/src/lib/content/schema";
 
 export function Hero({ content }: { content: SiteContent }) {
+  const image = content.hero.image ?? content.profile.photo;
   const lines = content.hero.headline.split("\n").filter(Boolean);
 
   return (
     <section
       aria-labelledby="hero-title"
-      className="mx-auto grid min-h-[calc(100svh-5rem)] w-[min(calc(100%-2.5rem),75rem)] items-center gap-12 py-20 md:w-[min(calc(100%-5rem),75rem)] md:grid-cols-[minmax(0,1fr)_15rem] md:gap-16 md:py-28"
+      className="hero-section site-container mx-auto grid min-h-[calc(100svh-5rem)] items-center gap-12 py-20 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-16 md:py-28"
     >
       <div className="max-w-[59rem]">
         <p className="eyebrow animate-[hero-follow_650ms_cubic-bezier(0.22,1,0.36,1)_90ms_both] motion-reduce:animate-none">
@@ -42,7 +42,7 @@ export function Hero({ content }: { content: SiteContent }) {
             href={content.hero.primaryCta.href}
           >
             {content.hero.primaryCta.label}
-            <ArrowDownRight aria-hidden="true" size={17} />
+            {/* <ArrowDownRight aria-hidden="true" size={17} /> */}
           </Link>
           <Link
             className={buttonVariants({ variant: "outline" })}
@@ -62,20 +62,20 @@ export function Hero({ content }: { content: SiteContent }) {
           ) : null}
         </div>
       </div>
-      <aside className="flex animate-[hero-follow_650ms_cubic-bezier(0.22,1,0.36,1)_420ms_both] items-center gap-4 motion-reduce:animate-none md:block md:self-end md:pb-2">
+      <aside className="hero-image flex animate-[hero-follow_650ms_cubic-bezier(0.22,1,0.36,1)_420ms_both] items-center gap-4 motion-reduce:animate-none md:block md:-translate-y-30 md:self-end md:pb-2">
         <Image
-          src={content.profile.photo.src}
-          alt={content.profile.photo.alt}
+          src={image.src}
+          alt={image.alt}
+          style={{
+            objectPosition: `${(image.focalX ?? 0.5) * 100}% ${(image.focalY ?? 0.5) * 100}%`,
+          }}
           width={144}
           height={144}
           sizes="(max-width: 767px) 5rem, 9rem"
           priority
-          className="border-line size-20 rounded-full border object-cover md:size-36"
+          className="border-line size-20 rounded-full border object-cover md:size-60"
         />
         <div className="max-w-56 md:mt-5">
-          <p className="text-sm leading-relaxed">
-            {content.profile.proofPoint}
-          </p>
           <p className="eyebrow mt-3">{content.profile.availability}</p>
         </div>
       </aside>

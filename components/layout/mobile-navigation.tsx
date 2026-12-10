@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import type { SiteContent } from "@/src/lib/content/schema";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 
-const navItems = [
+const fallbackNavItems = [
   {
     label: "Work",
     href: "/#work",
@@ -23,7 +25,22 @@ function isPopoverOpen(element: HTMLElement): boolean {
   }
 }
 
-export function MobileNavigation({ brandName }: { brandName: string }) {
+export function MobileNavigation({
+  brandName,
+  navigation,
+  logo,
+  logoDisplay = "both",
+}: {
+  brandName: string;
+  navigation?: ReadonlyArray<{
+    label: string;
+    href: string;
+    visible: boolean;
+    sortOrder: number;
+  }>;
+  logo?: SiteContent["profile"]["logo"];
+  logoDisplay?: "text" | "logo" | "both";
+}) {
   const pathname = usePathname();
   const menuRef = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
@@ -78,7 +95,20 @@ export function MobileNavigation({ brandName }: { brandName: string }) {
         aria-current={pathname === "/" ? "page" : undefined}
         className="inline-flex min-h-11 items-center rounded text-sm font-medium tracking-tight"
       >
-        {brandName}
+        {logo && logoDisplay !== "text" ? (
+          <Image
+            className="site-logo"
+            src={logo.src}
+            alt={logo.alt}
+            width={200}
+            height={80}
+          />
+        ) : null}
+        {!logo || logoDisplay !== "logo" ? (
+          brandName
+        ) : (
+          <span className="sr-only">{brandName}</span>
+        )}
       </Link>
       <nav aria-label="Primary">
         <button
@@ -104,8 +134,16 @@ export function MobileNavigation({ brandName }: { brandName: string }) {
           onToggle={(event) => setOpen(event.newState === "open")}
           className="site-menu"
         >
-          {navItems.map((item) => {
-            const isCurrentSection = item.match(pathname);
+          {(
+            navigation
+              ?.filter((item) => item.visible)
+              .sort((a, b) => a.sortOrder - b.sortOrder) ?? fallbackNavItems
+          ).map((item) => {
+            const isCurrentSection =
+              "match" in item
+                ? item.match(pathname)
+                : pathname === item.href ||
+                  (item.href.startsWith("/#") && pathname.startsWith("/"));
             const isContact = item.label === "Contact";
             return (
               <li key={item.href}>
@@ -113,9 +151,9 @@ export function MobileNavigation({ brandName }: { brandName: string }) {
                   href={item.href}
                   onClick={closeMenu}
                   aria-current={isCurrentSection ? "true" : undefined}
-                  className={`flex min-h-11 items-center rounded-md px-3 py-2 text-sm transition-colors md:px-1.5 md:py-1 ${
+                  className={`flex min-h-11 items-center rounded-md px-3 py-2 text-sm transition-colors md:px-1.5 md:py-1 md:text-base ${
                     isCurrentSection
-                      ? "text-ink decoration-accent font-medium underline decoration-2 underline-offset-4"
+                      ? "text-ink font-medium"
                       : isContact
                         ? "text-ink hover:bg-wash md:text-muted md:hover:text-accent md:hover:bg-transparent"
                         : "text-ink hover:bg-wash md:text-muted md:hover:text-ink md:hover:bg-transparent"

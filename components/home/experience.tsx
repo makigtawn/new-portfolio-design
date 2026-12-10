@@ -2,21 +2,24 @@ import { RevealHeading } from "@/components/layout/reveal-heading";
 import type { SiteContent } from "@/src/lib/content/schema";
 
 export function Experience({ content }: { content: SiteContent }) {
+  const section = content.sections?.find((item) => item.id === "experience");
   const education = content.education ?? [];
 
   return (
     <section
+      id="experience"
       aria-labelledby="experience-heading"
-      className="section-space mx-auto w-[min(calc(100%-2.5rem),75rem)] md:w-[min(calc(100%-5rem),75rem)]"
+      className="section-space site-container"
     >
       <div className="grid gap-7 md:grid-cols-[minmax(12rem,0.55fr)_1fr]">
-        <p className="eyebrow">03 / Experience</p>
+        <p className="eyebrow">Experience</p>
         <div>
           <RevealHeading id="experience-heading">
-            Learning by making.
+            {section?.title ?? "Learning by making."}
           </RevealHeading>
           <p className="text-muted mt-5 max-w-xl">
-            A short view of the work and practice behind these projects.
+            {section?.subtitle ??
+              "A short view of the work and practice behind these projects."}
           </p>
         </div>
       </div>
