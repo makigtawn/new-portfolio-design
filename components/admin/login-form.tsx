@@ -7,6 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { loginAdmin } from "@/src/services/admin-api";
 
 const loginSchema = z.object({
   password: z.string().min(1, "Enter the admin password.").max(256),
@@ -29,17 +30,9 @@ export function LoginForm() {
   const submit = handleSubmit(async ({ password }) => {
     setServerError("");
     try {
-      const response = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-      if (!response.ok) {
-        const result = (await response.json()) as { error?: string };
-        setServerError(
-          result.error ??
-            "Unable to sign in. Check the password and try again.",
-        );
+      const result = await loginAdmin(password);
+      if (!result.ok) {
+        setServerError(result.error);
         return;
       }
       const returnTo = new URLSearchParams(window.location.search).get(
