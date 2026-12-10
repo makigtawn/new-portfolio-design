@@ -1,0 +1,280 @@
+/* Public components and the iframe preview share these exact rules. */
+.site-appearance {
+  font-family: var(--design-body-font);
+  font-size: var(--design-body-size);
+  font-weight: var(--design-body-weight);
+  line-height: var(--design-line-height);
+  min-height: 100svh;
+}
+.site-appearance .site-container {
+  width: min(
+    calc(100% - var(--design-gutter) * 2),
+    var(--design-content-width)
+  );
+  margin-inline: auto;
+}
+.site-appearance .section-space {
+  padding-block: clamp(2rem, 8vw, var(--design-section-space));
+}
+.site-appearance :is(h1, h2, h3) {
+  font-family: var(--design-heading-font);
+  font-weight: var(--design-heading-weight);
+  letter-spacing: var(--design-letter-spacing);
+  line-height: var(--design-heading-line-height);
+}
+.site-appearance h1 {
+  font-size: clamp(2.75rem, 6vw, var(--design-hero-size));
+}
+.site-appearance h2:not(.text-sm) {
+  font-size: var(--design-subheading-size);
+}
+.site-appearance h2.section-title,
+.site-appearance footer h2 {
+  font-size: clamp(2.2rem, 5vw, var(--design-heading-size));
+}
+.site-appearance h3:not(.eyebrow):not(.text-sm) {
+  font-size: var(--design-subheading-size);
+}
+.site-appearance :is(p, li) {
+  line-height: var(--design-line-height);
+}
+.site-appearance .text-base {
+  font-size: var(--design-body-size);
+}
+.site-appearance .text-sm {
+  font-size: calc(var(--design-body-size) * 0.875);
+}
+.site-appearance :is(.text-xs, .eyebrow) {
+  font-size: calc(var(--design-body-size) * 0.75);
+}
+.site-appearance .text-lg {
+  font-size: calc(var(--design-body-size) * 1.125);
+}
+.site-appearance .site-header {
+  min-height: var(--design-header-height);
+  padding-block: 8px;
+  background: var(--theme-headerBackground);
+  color: var(--theme-headerForeground);
+}
+.site-appearance[data-header-position="sticky"] .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.site-appearance .site-header :is(a, button, .site-menu) {
+  color: var(--theme-headerForeground);
+}
+.site-appearance .site-header .site-menu {
+  background: var(--theme-headerBackground);
+}
+.site-appearance .site-logo {
+  width: var(--design-logo-width);
+  height: auto;
+  max-height: calc(var(--design-header-height) - 16px);
+  object-fit: contain;
+  margin-right: 12px;
+}
+.site-appearance .hero-section {
+  background: var(--theme-heroBackground);
+}
+.site-appearance .hero-image img {
+  width: min(100%, var(--design-hero-image-size));
+  height: var(--design-hero-image-size);
+  object-fit: cover;
+  border-radius: var(--design-hero-image-radius);
+}
+.site-appearance[data-hero-image="hidden"] .hero-image {
+  display: none;
+}
+.site-appearance[data-hero-align="center"] .hero-section {
+  text-align: center;
+}
+.site-appearance[data-hero-align="center"] .hero-section :is(p, h1) {
+  margin-inline: auto;
+}
+.site-appearance[data-hero-align="center"] .hero-section .flex {
+  justify-content: center;
+}
+.site-appearance .site-card {
+  padding: var(--design-card-padding);
+  background: var(--theme-surface);
+  border-radius: var(--design-radius);
+  box-shadow: var(--design-shadow);
+}
+.site-appearance .site-media {
+  border-radius: var(--design-image-radius);
+  box-shadow: var(--design-shadow);
+  border-width: var(--design-border-width);
+}
+.site-appearance .site-media img {
+  aspect-ratio: var(--design-image-ratio);
+  object-fit: cover;
+  width: 100%;
+}
+.site-appearance .site-button {
+  border-radius: var(--design-button-radius);
+  font-family: var(--design-body-font);
+  font-size: var(--design-button-size);
+  font-weight: var(--design-button-weight);
+  transition-duration: var(--design-motion-duration);
+}
+.site-appearance .site-button.bg-accent {
+  color: var(--theme-accentForeground);
+}
+.site-appearance .site-button.border-control-line {
+  background: var(--theme-secondary);
+  color: var(--theme-secondaryForeground);
+}
+.site-appearance .site-button:hover {
+  background: var(--theme-buttonHover);
+  color: var(--theme-buttonHoverForeground);
+  border-color: var(--theme-controlBorder);
+}
+.site-appearance a:not(.site-button):hover,
+.site-appearance a .text-accent,
+.site-appearance a.text-accent {
+  color: var(--theme-link);
+}
+.site-appearance :focus-visible {
+  outline-color: var(--theme-focus);
+}
+.site-appearance .field-control {
+  border-radius: var(--design-radius);
+  font-size: var(--design-body-size);
+}
+.site-appearance footer {
+  background: var(--theme-footerBackground);
+  color: var(--theme-footerForeground);
+}
+.site-appearance footer :is(.text-paper, a:not(.site-button)) {
+  color: var(--theme-footerForeground);
+}
+.site-appearance footer :focus-visible {
+  outline-color: var(--theme-footerForeground);
+}
+.site-appearance footer .site-button {
+  border-color: var(--theme-footerForeground);
+}
+.site-appearance[data-footer-align="center"] footer {
+  text-align: center;
+}
+.site-appearance[data-footer-align="center"] footer :is(nav, .flex) {
+  justify-content: center;
+  align-items: center;
+}
+.site-appearance .cms-section {
+  background: var(--section-background, var(--theme-background));
+}
+.site-appearance .cms-section > section {
+  background: transparent;
+}
+.site-appearance .section-image {
+  display: block;
+  width: min(100%, var(--design-content-width));
+  max-height: 32rem;
+  object-fit: cover;
+  margin-inline: auto;
+  border-radius: var(--design-image-radius);
+}
+.site-appearance[data-motion="none"] *,
+.site-appearance[data-reveal="false"] .reveal-ready {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.site-appearance[data-motion="none"] .project-media-initial {
+  scale: 1 !important;
+}
+.site-appearance[data-motion="subtle"] .reveal-visible,
+.site-appearance[data-motion="expressive"] .reveal-visible {
+  animation-duration: var(--design-motion-duration);
+}
+.site-appearance[data-image-hover="lift"] .site-card:hover {
+  translate: 0 -4px;
+}
+.site-appearance[data-image-hover="zoom"] .site-media:hover img {
+  scale: 1.025;
+}
+@media (min-width: 48rem) {
+  .site-appearance .site-menu {
+    gap: var(--design-nav-gap);
+  }
+  .site-appearance .project-grid {
+    display: grid;
+    grid-template-columns: repeat(
+      var(--design-project-columns),
+      minmax(0, 1fr)
+    );
+    gap: 2rem;
+  }
+  .site-appearance .project-grid > * {
+    margin-top: 0;
+  }
+  .site-appearance[data-hero-image="left"] .hero-image {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .site-appearance[data-hero-image="left"] .hero-section {
+    grid-template-columns: var(--design-hero-image-size) minmax(0, 1fr);
+  }
+  .site-appearance[data-hero-image="hidden"] .hero-section {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-appearance *,
+  .site-appearance .site-card:hover,
+  .site-appearance .site-media:hover img {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    translate: none !important;
+    scale: 1 !important;
+    opacity: 1 !important;
+  }
+}
+
+.site-appearance footer .site-button:hover {
+  border-color: var(--theme-footerForeground);
+}
+.site-appearance[data-motion="none"] .site-card:hover {
+  translate: none;
+}
+.site-appearance[data-motion="none"] .site-media:hover img {
+  scale: 1;
+}
+.site-appearance[data-reveal="false"] .project-media-initial {
+  opacity: 1 !important;
+  scale: 1 !important;
+}
+@media (max-width: 47.99rem) {
+  .site-appearance .hero-image img {
+    width: clamp(64px, calc(var(--design-hero-image-size) / 3), 108px);
+    height: clamp(64px, calc(var(--design-hero-image-size) / 3), 108px);
+  }
+}
+
+.site-appearance .border-line.border-t {
+  border-top-width: var(--design-border-width);
+}
+.site-appearance .border-line.border-b {
+  border-bottom-width: var(--design-border-width);
+}
+.site-appearance .border-line.border-y {
+  border-block-width: var(--design-border-width);
+}
+.site-appearance .border-line.border {
+  border-width: var(--design-border-width);
+}
+.site-appearance .site-header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.site-appearance [class*="animate-"] {
+  animation-duration: var(--design-motion-duration);
+}
+
+.site-appearance footer a:not(.site-button):hover {
+  color: var(--theme-footerForeground);
+}
