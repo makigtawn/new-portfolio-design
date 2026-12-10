@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { themeSchema } from "@/src/lib/theme/schema";
 
 const httpUrl = z
   .string()
@@ -25,6 +26,8 @@ export const imageSchema = z.object({
       { message: "Image paths must be safe public-root paths." },
     ),
   alt: z.string().trim().min(1, "Alt text is required."),
+  focalX: z.number().min(0).max(1).optional(),
+  focalY: z.number().min(0).max(1).optional(),
 });
 
 export const resumeSchema = z.object({
@@ -45,13 +48,13 @@ export const resumeSchema = z.object({
 export const profileSchema = z.object({
   name: z.string().trim().min(1),
   role: z.string().trim().min(1),
-  proofPoint: z.string().trim().min(1),
   bio: z.string().trim().min(1),
   location: z.string().trim().min(1),
   availability: z.string().trim().min(1),
   email: z.string().trim().email(),
   socials: z.array(linkSchema),
   photo: imageSchema,
+  logo: imageSchema.optional(),
   resume: resumeSchema.optional(),
 });
 
@@ -71,6 +74,7 @@ export const ctaSchema = z.object({
 });
 
 export const heroSchema = z.object({
+  image: imageSchema.optional(),
   headline: z.string().trim().min(1),
   subline: z.string().trim().min(1),
   primaryCta: ctaSchema,
@@ -92,6 +96,9 @@ export const projectSchema = z.object({
   outcome: z.string().trim().min(1),
   metric: z.string().trim().min(1).optional(),
   cover: imageSchema,
+  gallery: z
+    .array(imageSchema.extend({ caption: z.string().trim().optional() }))
+    .default([]),
   links: z.array(linkSchema),
   featured: z.boolean(),
 });
@@ -115,6 +122,48 @@ export const serviceSchema = z.object({
   description: z.string().trim().min(1),
 });
 
+export const navigationItemSchema = z.object({
+  label: z.string().trim().min(1),
+  href: ctaSchema.shape.href,
+  visible: z.boolean().default(true),
+  sortOrder: z.number().int().default(0),
+});
+
+export const sectionSchema = z.object({
+  background: z.enum(["background", "surface"]).optional(),
+  image: imageSchema.optional(),
+  id: z.string().trim().min(1),
+  title: z.string().trim().min(1),
+  subtitle: z.string().trim().min(1),
+  visible: z.boolean().default(true),
+  sortOrder: z.number().int().default(0),
+});
+
+export const skillGroupSchema = z.object({
+  title: z.string().trim().min(1),
+  skills: z.array(z.string().trim().min(1)).min(1),
+  sortOrder: z.number().int().default(0),
+});
+
+export const approachStepSchema = z.object({
+  number: z.string().trim().min(1),
+  title: z.string().trim().min(1),
+  copy: z.string().trim().min(1),
+  sortOrder: z.number().int().default(0),
+});
+
+export const testimonialSchema = z.object({
+  quote: z.string().trim().min(1).max(600),
+  authorName: z.string().trim().min(1),
+  authorRole: z.string().trim().min(1),
+  authorCompany: z.string().trim().optional(),
+  visible: z.boolean().default(true),
+  consentConfirmed: z.literal(true, {
+    error: "Confirm permission before publishing this quote.",
+  }),
+  sortOrder: z.number().int().default(0),
+});
+
 export const seoSchema = z.object({
   siteTitle: z.string().trim().min(1),
   description: z.string().trim().min(1),
@@ -131,6 +180,12 @@ export const siteContentSchema = z
     education: z.array(educationSchema).optional(),
     services: z.array(serviceSchema),
     seo: seoSchema,
+    theme: themeSchema.optional(),
+    navigation: z.array(navigationItemSchema).optional(),
+    sections: z.array(sectionSchema).optional(),
+    skillGroups: z.array(skillGroupSchema).optional(),
+    approachSteps: z.array(approachStepSchema).optional(),
+    testimonials: z.array(testimonialSchema).optional(),
   })
   .superRefine((content, context) => {
     const slugs = content.projects.map((project) => project.slug);

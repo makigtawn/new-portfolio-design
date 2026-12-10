@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContentStatus {
+  draft
+  published
+}
+
+model SiteDocument {
+  id          String   @id @default("site")
+  content     Json
+  publishedContent Json?
+  status      ContentStatus @default(draft)
+  version     Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  publishedAt DateTime?
+  revisions   Revision[]
+}
+
+model Revision {
+  id          String   @id @default(cuid())
+  entityType  String
+  snapshot    Json
+  note        String?
+  actorId     String
+  createdAt   DateTime @default(now())
+  documentId  String
+  document    SiteDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Media {
+  id          String   @id @default(cuid())
+  storageKey  String   @unique
+  url         String
+  width       Int?
+  height      Int?
+  mimeType    String
+  bytes       Int
+  altText     String?
+  focalX      Float    @default(0.5)
+  focalY      Float    @default(0.5)
+  variants    Json?
+  blurDataUrl String?
+  data        Bytes?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
