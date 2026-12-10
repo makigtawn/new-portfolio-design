@@ -11,7 +11,7 @@ test("home page loads and shows the hero", async ({ page }) => {
     "I build software that solves real problems.",
   );
   await expect(
-    page.getByRole("link", { name: "See what I've built" }),
+    page.getByRole("link", { name: "Explore my work" }),
   ).toBeVisible();
 });
 
@@ -121,9 +121,7 @@ test("right password opens the content editor", async ({ page }) => {
   await page.getByLabel("Password").fill(correctPassword);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Content editor",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
   await expect(
     page.getByRole("button", { name: "Save all changes" }),
   ).toBeVisible();

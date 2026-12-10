@@ -7,17 +7,24 @@ const mode = process.env.PLAYWRIGHT_SERVER_MODE ?? "dev";
 const port = process.env.PORT ?? "3020";
 const adminPassword = process.env.ADMIN_PASSWORD;
 const adminSessionSecret = process.env.ADMIN_SESSION_SECRET;
-const githubRepo = process.env.GITHUB_REPO;
-const githubToken = process.env.GITHUB_TOKEN ?? "test-token";
-if (!adminPassword || !adminSessionSecret || !githubRepo) {
+if (!adminPassword || !adminSessionSecret) {
   throw new Error(
     "Copy .env.test.example to .env.test before running Playwright.",
   );
 }
 process.env.ADMIN_PASSWORD = adminPassword;
 process.env.ADMIN_SESSION_SECRET = adminSessionSecret;
-process.env.GITHUB_API_URL ??= "http://127.0.0.1:4010";
-process.env.GITHUB_TOKEN = githubToken;
+const testDatabase = process.env.TEST_DATABASE_URL;
+if (!testDatabase || process.env.DATABASE_URL !== testDatabase)
+  throw new Error(
+    "Set DATABASE_URL and TEST_DATABASE_URL to the same isolated local theme_test database.",
+  );
+const database = new URL(testDatabase);
+if (
+  !["localhost", "127.0.0.1"].includes(database.hostname) ||
+  database.pathname !== "/theme_test"
+)
+  throw new Error("Browser tests require local theme_test.");
 
 const serverHost = "127.0.0.1";
 const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${port}`;
@@ -28,6 +35,7 @@ const serverCommand =
 const browserPath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
 
 export default defineConfig({
+  globalSetup: "./tests/e2e/setup.ts",
   testDir: ".",
   testMatch: ["e2e/**/*.spec.ts", "tests/e2e/**/*.spec.ts"],
   fullyParallel: false,
@@ -44,30 +52,15 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "node --experimental-strip-types tests/mocks/github-server.ts",
-      url: "http://127.0.0.1:4010/__health",
-      reuseExistingServer: !process.env.CI,
-      timeout: 30_000,
-      env: {
-        ...process.env,
-        GITHUB_REPO: githubRepo,
-        GITHUB_TOKEN: githubToken,
-        MOCK_GITHUB_PORT: "4010",
-      },
-    },
-    {
       command: serverCommand,
-      url: appUrl,
+      // Server readiness must not require content before globalSetup seeds it.
+      url: `${appUrl}/icon.svg`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: {
         ...process.env,
         ADMIN_PASSWORD: adminPassword,
         ADMIN_SESSION_SECRET: adminSessionSecret,
-        GITHUB_REPO: githubRepo,
-        GITHUB_API_URL: process.env.GITHUB_API_URL,
-        GITHUB_TOKEN: githubToken,
-        GITHUB_BRANCH: process.env.GITHUB_BRANCH ?? "main",
         TRUST_PROXY: process.env.TRUST_PROXY ?? "1",
         NEXT_PUBLIC_SITE_URL:
           process.env.NEXT_PUBLIC_SITE_URL ?? `http://localhost:${port}`,

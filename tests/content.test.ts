@@ -15,8 +15,12 @@ describe("site content", () => {
     const content = parseSiteContent(raw);
     expect(raw).not.toContain("PLACEHOLDER CONTENT");
     expect(content.projects.map((project) => project.slug)).toEqual([
+      "askuala-link",
       "clinic-queue-manager",
-      "social-media-agent",
+      "music-playlist-manager",
+      "devbrain",
+      "strata",
+      "location-coffee",
     ]);
     expect(content.profile.photo.alt).toBeTruthy();
     expect(
@@ -26,7 +30,7 @@ describe("site content", () => {
 
   it("rejects missing image alt text", () => {
     const source = readFileSync(sitePath, "utf8").replace(
-      '"alt": "Concept wireframe illustrating a clinic patient queue sequence and priority status"',
+      '"alt": "Clinic patient queue management system"',
       '"alt": ""',
     );
     expect(() => parseSiteContent(source)).toThrow(/Alt text is required/);
@@ -55,6 +59,29 @@ describe("site content", () => {
     );
     expect(content.profile.resume?.href).toBe("/resume.pdf");
     expect(content.education).toHaveLength(1);
+  });
+
+  it("requires testimonial consent before publication", () => {
+    const parsed = JSON.parse(readFileSync(sitePath, "utf8")) as Record<
+      string,
+      unknown
+    >;
+    const withoutConsent = {
+      ...parsed,
+      testimonials: [
+        {
+          quote: "A clear collaborator.",
+          authorName: "A",
+          authorRole: "Engineer",
+          consentConfirmed: false,
+          visible: true,
+          sortOrder: 0,
+        },
+      ],
+    };
+    expect(() => parseSiteContent(JSON.stringify(withoutConsent))).toThrow(
+      /permission|consent/i,
+    );
   });
 });
 

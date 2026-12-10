@@ -1,14 +1,27 @@
 import { expect, test, type Page } from "@playwright/test";
-import siteContent from "../../content/site.json";
 
-let testAddress = 10;
+import { PrismaClient } from "@prisma/client";
+import seed from "../../content/site.json";
+import { siteContentSchema } from "../../src/lib/content/schema";
+const db = new PrismaClient({
+  datasources: { db: { url: process.env.TEST_DATABASE_URL } },
+});
+test.afterAll(async () => {
+  await db.$disconnect();
+});
+const runSubnet = (Date.now() % 200) + 10;
+let testAddress = 1;
 
-test.beforeEach(async ({ page, request }) => {
-  testAddress = (testAddress % 200) + 10;
+test.beforeEach(async ({ page }) => {
+  testAddress = (testAddress % 240) + 1;
   await page.setExtraHTTPHeaders({
-    "x-forwarded-for": `198.51.100.${testAddress}`,
+    "x-forwarded-for": `198.51.${runSubnet}.${testAddress}`,
   });
-  await request.post("http://127.0.0.1:4010/__reset");
+  const content = siteContentSchema.parse(seed);
+  await db.siteDocument.update({
+    where: { id: "site" },
+    data: { content, publishedContent: content },
+  });
 });
 
 async function logIn(page: Page) {
@@ -23,59 +36,14 @@ async function logIn(page: Page) {
   expect(sessionCookie?.secure).toBe(true);
 }
 
-async function profileEditor(page: Page) {
-  const editor = page.getByRole("textbox", {
-    name: "Profile content as JSON",
-  });
-  await expect(editor).toBeVisible();
-  return editor;
+async function openSection(page: Page, name: string) {
+  await page
+    .getByRole("navigation", { name: "Admin sections" })
+    .getByRole("button", { name: new RegExp(`^${name}`, "i") })
+    .click();
 }
 
-async function modifyProfile(
-  page: Page,
-  change: (profile: typeof siteContent.profile) => void,
-) {
-  const editor = await profileEditor(page);
-  const profile = JSON.parse(
-    await editor.inputValue(),
-  ) as typeof siteContent.profile;
-  change(profile);
-  await editor.fill(JSON.stringify(profile, null, 2));
-  return editor;
-}
-
-test.describe("admin behavior against mock GitHub Contents API", () => {
-  test("mock requires the configured Bearer credential and serves content", async ({
-    request,
-  }) => {
-    const url =
-      "http://127.0.0.1:4010/repos/test-owner/test-repo/contents/content/site.json?ref=main";
-    const missing = await request.get(url);
-    expect(missing.status()).toBe(401);
-
-    const invalid = await request.get(url, {
-      headers: { Authorization: "Bearer wrong-test-token" },
-    });
-    expect(invalid.status()).toBe(401);
-
-    const accepted = await request.get(url, {
-      headers: {
-        Authorization: `Bearer ${process.env.GITHUB_TOKEN ?? "test-token"}`,
-      },
-    });
-    expect(accepted.status()).toBe(200);
-    const file = (await accepted.json()) as {
-      encoding: string;
-      content: string;
-      sha: string;
-    };
-    expect(file.encoding).toBe("base64");
-    expect(file.sha).toBeTruthy();
-    expect(Buffer.from(file.content, "base64").toString()).toContain(
-      '"projects"',
-    );
-  });
-
+test.describe("admin behavior against PostgreSQL", () => {
   test("redirects logged-out visits to the login page", async ({ page }) => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/login/);
@@ -143,9 +111,10 @@ test.describe("admin behavior against mock GitHub Contents API", () => {
 
   test("warns before leaving with unsaved edits", async ({ page }) => {
     await logIn(page);
-    await modifyProfile(page, (profile) => {
-      profile.proofPoint += " Updated in test.";
-    });
+    await openSection(page, "Profile");
+    const proofInput = page.getByLabel(/Bio \(About \/ Approach section\)/);
+    await proofInput.fill(`${await proofInput.inputValue()} Updated in test.`);
+
     let dialogMessage = "";
     page.once("dialog", async (dialog) => {
       dialogMessage = dialog.message();
@@ -160,65 +129,171 @@ test.describe("admin behavior against mock GitHub Contents API", () => {
     page,
   }) => {
     await logIn(page);
-    const editor = await modifyProfile(page, (profile) => {
-      profile.email = "not-an-email";
-    });
-    await page
-      .getByRole("button", { name: "Validate section" })
-      .first()
-      .click();
-    const alert = page.locator("#section-profile-error");
+    await openSection(page, "Profile");
+    const emailInput = page.getByLabel("Contact email");
+    await emailInput.fill("not-an-email");
+    await page.getByRole("button", { name: "Save all changes" }).click();
+
+    const alert = page.locator("#profile-email-error");
     await expect(alert).toContainText(/email/i);
-    await expect(editor).toHaveAttribute("aria-invalid", "true");
+    await expect(emailInput).toHaveAttribute("aria-invalid", "true");
   });
 
-  test("saves valid content as a mock GitHub commit", async ({
+  test("saves valid content and reloads it from PostgreSQL", async ({
     page,
-    request,
   }) => {
     await logIn(page);
-    await modifyProfile(page, (profile) => {
-      profile.proofPoint = "Changed proof point for mock commit.";
-    });
+    await openSection(page, "Profile");
+    await page
+      .getByLabel(/Bio \(About \/ Approach section\)/)
+      .fill("Database-backed proof point.");
     await page.getByRole("button", { name: "Save all changes" }).click();
-    await expect(page.getByRole("status")).toContainText("Saved to GitHub");
-
-    const commits = (await (
-      await request.get("http://127.0.0.1:4010/__commits")
-    ).json()) as Array<{ path: string; content: string }>;
-    expect(commits).toHaveLength(1);
-    expect(commits[0]?.path).toBe("content/site.json");
-    expect(commits[0]?.content).toContain(
-      "Changed proof point for mock commit.",
+    await expect(page.getByRole("status")).toContainText("Draft saved");
+    await page.reload();
+    await openSection(page, "Profile");
+    await expect(
+      page.getByLabel(/Bio \(About \/ Approach section\)/),
+    ).toHaveValue("Database-backed proof point.");
+    const stored = await db.siteDocument.findUniqueOrThrow({
+      where: { id: "site" },
+    });
+    expect(siteContentSchema.parse(stored.content).profile.bio).toBe(
+      "Database-backed proof point.",
     );
   });
-
-  test("shows a clear 409 if GitHub rejects the SHA without overwriting", async ({
+  test("rejects stale saves without overwriting the database", async ({
     page,
-    request,
   }) => {
     await logIn(page);
-    await modifyProfile(page, (profile) => {
-      profile.proofPoint = "This stale edit must not commit.";
+    await openSection(page, "Profile");
+    const other = siteContentSchema.parse(seed);
+    other.profile.bio = "Saved by another editor.";
+    await db.siteDocument.update({
+      where: { id: "site" },
+      data: { content: other },
     });
-    await request.post("http://127.0.0.1:4010/__conflict-next");
+    await page
+      .getByLabel(/Bio \(About \/ Approach section\)/)
+      .fill("Stale edit");
     await page.getByRole("button", { name: "Save all changes" }).click();
     await expect(
-      page.getByText(
-        /The content changed on GitHub before this save completed/,
-      ),
-    ).toContainText("changed on GitHub before this save completed");
-    const commits = await (
-      await request.get("http://127.0.0.1:4010/__commits")
-    ).json();
-    expect(commits).toEqual([]);
+      page.getByText(/The draft changed since you loaded it/),
+    ).toBeVisible();
+    expect(
+      siteContentSchema.parse(
+        (await db.siteDocument.findUniqueOrThrow({ where: { id: "site" } }))
+          .content,
+      ).profile.bio,
+    ).toBe(other.profile.bio);
+  });
+
+  test("supports creating, previewing, saving, and deleting a project with confirmation", async ({
+    page,
+  }) => {
+    await logIn(page);
+    await openSection(page, "Projects");
+    await page.getByRole("button", { name: "New project" }).click();
+
+    await page.getByLabel("Title").fill("Portfolio Telemetry Helper");
+    await expect(page.getByLabel("URL slug")).toHaveValue(
+      "portfolio-telemetry-helper",
+    );
+    await page.getByLabel("Role").fill("Full-stack developer");
+    await page
+      .getByLabel("Summary")
+      .fill("Lightweight helper for validating static portfolio deploys.");
+    await page
+      .getByLabel("Alt text")
+      .fill("Dashboard preview showing build status and asset checks");
+    await page
+      .getByLabel("Problem")
+      .fill("Manual release checks took too long before pushing.");
+    await page
+      .getByLabel("Approach")
+      .fill("Automated schema and link verification in one small script.");
+    await page
+      .getByLabel("Outcome")
+      .fill("Catches broken links and missing alt text in seconds.");
+
+    await page.getByLabel("Add technology").fill("Vitest");
+    await page.getByRole("button", { name: "Add tech" }).click();
+    await expect(page.getByText("Vitest")).toBeVisible();
+
+    await page.getByRole("button", { name: "Add GitHub link" }).click();
+    await page
+      .getByLabel("URL", { exact: true })
+      .fill("https://github.com/makigtawn/telemetry-helper");
+
+    await page.getByRole("button", { name: "Preview" }).click();
+    const previewDialog = page.getByRole("dialog");
+    await expect(previewDialog).toBeVisible();
+    await expect(previewDialog).toContainText("Portfolio Telemetry Helper");
+    await previewDialog
+      .getByRole("button", { name: "Close preview" })
+      .last()
+      .click();
+    await expect(previewDialog).not.toBeVisible();
+
+    await page.getByRole("button", { name: "Back to projects" }).click();
+    await expect(page.getByText("Portfolio Telemetry Helper")).toBeVisible();
+
+    await page.getByRole("button", { name: "Save all changes" }).click();
+    await expect(page.getByRole("status")).toContainText("Draft saved");
+    expect(
+      siteContentSchema
+        .parse(
+          (await db.siteDocument.findUniqueOrThrow({ where: { id: "site" } }))
+            .content,
+        )
+        .projects.some((p) => p.slug === "portfolio-telemetry-helper"),
+    ).toBe(true);
+
+    await page
+      .getByRole("button", { name: "Delete Portfolio Telemetry Helper" })
+      .click();
+    const confirmDialog = page.getByRole("dialog");
+    await expect(confirmDialog).toContainText(
+      'Delete "Portfolio Telemetry Helper"?',
+    );
+    await confirmDialog.getByRole("button", { name: "Delete project" }).click();
+    await expect(page.getByText("Portfolio Telemetry Helper")).toHaveCount(0);
+  });
+
+  test("manages experience, education, and services cleanly", async ({
+    page,
+  }) => {
+    await logIn(page);
+    await openSection(page, "Experience");
+    await page.getByRole("button", { name: "Add education" }).click();
+    await page.getByLabel("Institution").fill("Bahir Dar University");
+    await page
+      .getByLabel("Program / Degree")
+      .fill("B.Sc. Software Engineering");
+    await page.getByLabel("Period").last().fill("2022 - 2026");
+
+    await openSection(page, "Services");
+    await page.getByRole("button", { name: "Add service" }).click();
+    await page.getByLabel("Title").last().fill("API Design");
+    await page
+      .getByLabel("Description")
+      .last()
+      .fill("Designing clean, typed REST endpoints and validation schemas.");
+
+    await expect(
+      page.getByText("Unsaved edits", { exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Discard" }).click();
+    const discardDialog = page.getByRole("dialog");
+    await expect(discardDialog).toContainText("Discard unsaved edits?");
+    await discardDialog.getByRole("button", { name: "Discard edits" }).click();
+    await expect(page.getByText("All edits saved")).toBeVisible();
   });
 
   test("uploads a valid JPEG and rejects an executable named .jpg", async ({
     page,
-    request,
   }) => {
     await logIn(page);
+    await openSection(page, "Profile");
     const jpegUrl = await page.evaluate(() => {
       const canvas = document.createElement("canvas");
       canvas.width = 1;
@@ -226,43 +301,37 @@ test.describe("admin behavior against mock GitHub Contents API", () => {
       return canvas.toDataURL("image/jpeg", 0.8);
     });
     const jpeg = Buffer.from(jpegUrl.split(",")[1] ?? "", "base64");
-    const input = page.getByLabel("Choose a JPEG, PNG, or WebP image");
+    const input = page.getByLabel("Upload image for Profile photo");
     await input.setInputFiles({
       name: "pixel.jpg",
       mimeType: "image/jpeg",
       buffer: jpeg,
     });
     const uploadStatus = page.locator("[role='status']").filter({
-      hasText: /Uploaded|valid JPEG, PNG, or WebP|smaller than 2 MB/,
+      hasText: /Uploaded to \/uploads\//,
     });
     await expect(uploadStatus).toContainText("Uploaded");
 
-    const commitsBeforeInvalidFile = (await (
-      await request.get("http://127.0.0.1:4010/__commits")
-    ).json()) as Array<{ path: string }>;
-    expect(
-      commitsBeforeInvalidFile.some((commit) =>
-        commit.path.startsWith("public/uploads/"),
-      ),
-    ).toBe(true);
+    const countBeforeInvalidFile = await db.media.count();
+    expect(countBeforeInvalidFile).toBeGreaterThan(0);
 
     await input.setInputFiles({
       name: "program.jpg",
       mimeType: "image/jpeg",
       buffer: Buffer.from("MZ executable disguised as JPEG"),
     });
-    await expect(uploadStatus).toContainText("valid JPEG, PNG, or WebP");
-    const commitsAfterInvalidFile = await (
-      await request.get("http://127.0.0.1:4010/__commits")
-    ).json();
-    expect(commitsAfterInvalidFile).toHaveLength(
-      commitsBeforeInvalidFile.length,
-    );
+    await expect(
+      page.locator("[role='alert']").filter({
+        hasText: /valid JPEG, PNG, or WebP/,
+      }),
+    ).toBeVisible();
+    expect(await db.media.count()).toBe(countBeforeInvalidFile);
   });
 
   test("rejects an oversized image and logs out", async ({ page, context }) => {
     await logIn(page);
-    const input = page.getByLabel("Choose a JPEG, PNG, or WebP image");
+    await openSection(page, "Profile");
+    const input = page.getByLabel("Upload image for Profile photo");
     const uploadResponse = page.waitForResponse(
       (response) =>
         response.url().endsWith("/api/admin/upload") &&
@@ -294,4 +363,104 @@ test.describe("admin behavior against mock GitHub Contents API", () => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/login/);
   });
+
+  test("mobile admin drawer navigates cleanly without horizontal overflow and zero console errors", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") consoleErrors.push(message.text());
+    });
+    page.on("pageerror", (error) => consoleErrors.push(error.message));
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await logIn(page);
+
+    const overflow = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.viewport + 1);
+
+    await page.getByRole("button", { name: "Open admin menu" }).click();
+    const drawer = page.locator("#admin-nav-drawer");
+    await expect(drawer).toBeVisible();
+    await drawer
+      .getByRole("navigation", { name: "Mobile admin sections" })
+      .getByRole("button", { name: /^Projects/i })
+      .click();
+    await expect(drawer).not.toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Projects",
+    );
+
+    expect(consoleErrors).toEqual([]);
+  });
+});
+
+test("every imported project is editable, persists, and publishes to its public page", async ({
+  page,
+  context,
+}) => {
+  await logIn(page);
+  await openSection(page, "Projects");
+  for (const project of seed.projects) {
+    const row = page.getByRole("listitem").filter({
+      has: page.getByRole("heading", { name: project.title, exact: true }),
+    });
+    await row.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
+      project.title,
+    );
+    await page
+      .getByLabel("Summary", { exact: true })
+      .fill(`Verified database edit for ${project.title}.`);
+    await page.getByRole("button", { name: "Back to projects" }).click();
+  }
+  await page
+    .getByRole("button", { name: "Move Askuala Link down", exact: true })
+    .click();
+  const location = page.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Location Coffee", exact: true }),
+  });
+  await location
+    .getByRole("button", { name: "Unfeature", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Save all changes" }).click();
+  await expect(page.getByRole("status")).toContainText("Draft saved");
+  await page.reload();
+  await openSection(page, "Projects");
+  for (const project of seed.projects)
+    await expect(
+      page.getByText(`Verified database edit for ${project.title}.`, {
+        exact: true,
+      }),
+    ).toBeVisible();
+  const stored = siteContentSchema.parse(
+    (await db.siteDocument.findUniqueOrThrow({ where: { id: "site" } }))
+      .content,
+  );
+  expect(stored.projects[1].slug).toBe("askuala-link");
+  expect(
+    stored.projects.find((p) => p.slug === "location-coffee")?.featured,
+  ).toBe(false);
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("published");
+  const visitor = await context.newPage();
+  for (const project of seed.projects) {
+    await visitor.goto(`/work/${project.slug}`);
+    await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
+      project.title,
+    );
+    await expect(
+      visitor.getByText(`Verified database edit for ${project.title}.`, {
+        exact: true,
+      }),
+    ).toBeVisible();
+  }
+  await visitor.goto("/");
+  await expect(
+    visitor.getByRole("link", { name: /Location Coffee/ }),
+  ).toHaveCount(0);
+  await visitor.close();
 });
