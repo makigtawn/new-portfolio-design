@@ -28,6 +28,9 @@ export default function ErrorBoundary({
         This part did not load as expected. Try again or return to the home
         page.
       </p>
+      <p className="mt-4 max-w-xl rounded border border-red-300 bg-red-50 p-4 font-mono text-sm text-red-900">
+        {error.message || "Unknown error"}
+      </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Button type="button" onClick={() => reset()}>
           Try again

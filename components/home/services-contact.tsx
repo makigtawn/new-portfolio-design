@@ -26,7 +26,7 @@ export function ServicesContact({
           className="section-space site-container"
           aria-labelledby="testimonials-heading"
         >
-          <p className="eyebrow">Testimonials</p>
+          <p className="eyebrow">{content.labels.testimonials}</p>
           <h2
             id="testimonials-heading"
             className="mt-4 text-3xl tracking-tight"
@@ -83,27 +83,31 @@ export function ServicesContact({
             </p>
           </div>
           <ul className="mt-12 md:mt-16">
-            {content.services.map((service, index) => (
-              <li
-                key={service.title}
-                className="border-line grid gap-2 border-t py-6 md:grid-cols-[4rem_0.8fr_1.2fr] md:items-start md:gap-6"
-              >
-                <span className="eyebrow">0{index + 1}</span>
-                <h3 className="text-lg font-normal tracking-tight">
-                  {service.title}
-                </h3>
-                <p className="text-muted max-w-xl text-sm leading-relaxed">
-                  {service.description}
-                </p>
-              </li>
-            ))}
+            {content.services
+              .filter((service) => service.visible)
+              .slice()
+              .sort((a, b) => a.sortOrder - b.sortOrder)
+              .map((service, index) => (
+                <li
+                  key={service.title}
+                  className="border-line grid gap-2 border-t py-6 md:grid-cols-[4rem_0.8fr_1.2fr] md:items-start md:gap-6"
+                >
+                  <span className="eyebrow">0{index + 1}</span>
+                  <h3 className="text-lg font-normal tracking-tight">
+                    {service.title}
+                  </h3>
+                  <p className="text-muted max-w-xl text-sm leading-relaxed">
+                    {service.description}
+                  </p>
+                </li>
+              ))}
           </ul>
           <div className="border-accent mt-12 flex flex-col gap-4 border-l-2 pl-5 md:ml-[calc(4rem+1.5rem)] md:max-w-2xl">
-            <p className="eyebrow">Availability</p>
+            <p className="eyebrow">{content.labels.availability}</p>
             <p>{content.profile.availability}.</p>
             <p className="text-muted text-sm">
-              Based in {content.profile.location}; comfortable collaborating
-              across time zones.
+              {content.labels.locationPrefix} {content.profile.location};{" "}
+              {content.labels.locationSuffix}
             </p>
           </div>
         </section>
@@ -151,7 +155,12 @@ export function ServicesContact({
                 ))}
               </nav>
             </div>
-            <FooterBottom name={content.profile.name} className="mt-16" />
+            <FooterBottom
+              name={content.profile.name}
+              location={content.profile.location}
+              timezone={content.profile.timezone}
+              className="mt-16"
+            />
           </div>
         </footer>
       ) : null}

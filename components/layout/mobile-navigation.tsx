@@ -30,6 +30,7 @@ export function MobileNavigation({
   navigation,
   logo,
   logoDisplay = "both",
+  menuLabel,
 }: {
   brandName: string;
   navigation?: ReadonlyArray<{
@@ -40,6 +41,7 @@ export function MobileNavigation({
   }>;
   logo?: SiteContent["profile"]["logo"];
   logoDisplay?: "text" | "logo" | "both";
+  menuLabel: string;
 }) {
   const pathname = usePathname();
   const menuRef = useRef<HTMLUListElement>(null);
@@ -125,7 +127,7 @@ export function MobileNavigation({
           ) : (
             <Menu aria-hidden="true" size={18} />
           )}
-          <span>Menu</span>
+          <span>{menuLabel}</span>
         </button>
         <ul
           id="site-menu"

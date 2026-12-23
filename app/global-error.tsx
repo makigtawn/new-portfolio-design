@@ -1,6 +1,20 @@
 "use client";
 
-export default function GlobalError() {
+import { useEffect } from "react";
+
+export default function GlobalError({
+  error,
+}: {
+  error: Error & { digest?: string };
+}) {
+  useEffect(() => {
+    console.error("[GlobalError]", {
+      name: error.name,
+      message: error.message,
+      ...(error.digest ? { digest: error.digest } : {}),
+    });
+  }, [error]);
+
   return (
     <html lang="en">
       <body>
@@ -9,6 +23,9 @@ export default function GlobalError() {
           <p>
             The website could not load its published content. Please try again
             later.
+          </p>
+          <p role="alert">
+            Error: {error.message || "Unknown error"}
           </p>
           <p>
             If you manage this website, check the server’s database

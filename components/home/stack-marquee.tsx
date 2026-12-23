@@ -5,9 +5,10 @@ export function StackMarquee({
 }: {
   content: import("@/src/lib/content/schema").SiteContent;
 }) {
-  const categories =
-    content.skillGroups?.slice().sort((a, b) => a.sortOrder - b.sortOrder) ??
-    DEFAULT_SKILL_GROUPS;
+  const categories = (content.skillGroups ?? DEFAULT_SKILL_GROUPS)
+    .filter((group) => group.visible !== false)
+    .slice()
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   const section = content.sections?.find((item) => item.id === "skills");
   return (
     <section

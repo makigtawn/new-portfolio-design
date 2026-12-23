@@ -5,7 +5,10 @@ import { ProjectMedia } from "@/components/home/project-media";
 import type { SiteContent } from "@/src/lib/content/schema";
 
 export function SelectedWork({ content }: { content: SiteContent }) {
-  const projects = content.projects.filter((project) => project.featured);
+  const projects = content.projects
+    .filter((project) => project.featured && project.visible)
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder);
   const section = content.sections?.find((item) => item.id === "work");
 
   return (
@@ -25,7 +28,7 @@ export function SelectedWork({ content }: { content: SiteContent }) {
       </div>
       <div className="work-layout border-line mt-14 grid gap-10 border-t pt-8 md:mt-20 md:grid-cols-[minmax(12rem,0.55fr)_1fr] md:gap-12">
         <aside className="h-fit md:sticky md:top-24">
-          <p className="eyebrow mb-5">Projects</p>
+          <p className="eyebrow mb-5">{content.labels.projects}</p>
           <ol className="space-y-2">
             {projects.map((project, index) => (
               <li key={project.slug}>

@@ -3,7 +3,14 @@ import type { SiteContent } from "@/src/lib/content/schema";
 
 export function Experience({ content }: { content: SiteContent }) {
   const section = content.sections?.find((item) => item.id === "experience");
-  const education = content.education ?? [];
+  const experience = content.experience
+    .filter((item) => item.visible)
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const education = (content.education ?? [])
+    .filter((item) => item.visible)
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
     <section
@@ -12,7 +19,7 @@ export function Experience({ content }: { content: SiteContent }) {
       className="section-space site-container"
     >
       <div className="grid gap-7 md:grid-cols-[minmax(12rem,0.55fr)_1fr]">
-        <p className="eyebrow">Experience</p>
+        <p className="eyebrow">{content.labels.experience}</p>
         <div>
           <RevealHeading id="experience-heading">
             {section?.title ?? "Learning by making."}
@@ -24,7 +31,7 @@ export function Experience({ content }: { content: SiteContent }) {
         </div>
       </div>
       <ol className="mt-14 md:mt-20">
-        {content.experience.map((entry) => (
+        {experience.map((entry) => (
           <li
             key={`${entry.company}-${entry.period}`}
             className="border-line grid gap-4 border-t py-7 md:grid-cols-[minmax(12rem,0.55fr)_1fr] md:gap-12 md:py-9"
@@ -48,7 +55,7 @@ export function Experience({ content }: { content: SiteContent }) {
       </ol>
       {education.length ? (
         <div className="mt-14 md:mt-20">
-          <h3 className="eyebrow mb-6">Education</h3>
+          <h3 className="eyebrow mb-6">{content.labels.education}</h3>
           <ol>
             {education.map((entry) => (
               <li

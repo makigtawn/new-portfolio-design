@@ -122,9 +122,7 @@ test("right password opens the content editor", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
-  await expect(
-    page.getByRole("button", { name: "Save all changes" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save draft" })).toBeVisible();
 });
 
 test("hash navigation reveals headings and back-to-top returns to y=0", async ({

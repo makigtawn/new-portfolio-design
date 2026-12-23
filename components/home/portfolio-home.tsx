@@ -4,6 +4,7 @@ import { Approach } from "@/components/home/approach";
 import { Experience } from "@/components/home/experience";
 import { StackMarquee } from "@/components/home/stack-marquee";
 import { ServicesContact } from "@/components/home/services-contact";
+import { Credentials } from "@/components/home/credentials";
 
 import type { SiteContent } from "@/src/lib/content/schema";
 
@@ -38,6 +39,12 @@ export function PortfolioHome({
               />
             ),
             experience: <Experience content={configured} />,
+            certifications: (
+              <Credentials content={configured} kind="certifications" />
+            ),
+            achievements: (
+              <Credentials content={configured} kind="achievements" />
+            ),
             skills: <StackMarquee content={configured} />,
             testimonials: (
               <ServicesContact content={configured} part="testimonials" />

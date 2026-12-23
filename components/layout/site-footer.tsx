@@ -4,9 +4,13 @@ import type { SiteContent, Profile } from "@/src/lib/content/schema";
 
 export function FooterBottom({
   name,
+  location,
+  timezone,
   className = "mt-10",
 }: {
   name: string;
+  location: string;
+  timezone: string;
   className?: string;
 }) {
   return (
@@ -16,12 +20,9 @@ export function FooterBottom({
       <p>
         © {new Date().getFullYear()} {name}
       </p>
-      <a
-        href="#top"
-        className="hover:text-paper inline-flex min-h-11 items-center py-1"
-      >
-        Back to top ↑
-      </a>
+      <p aria-label="Current location and timezone">
+        {location} · {timezone}
+      </p>
     </div>
   );
 }
@@ -31,7 +32,7 @@ export function SiteFooter({
   section,
   navigation,
 }: {
-  profile: Pick<Profile, "name" | "email" | "socials">;
+  profile: Pick<Profile, "name" | "email" | "socials" | "location" | "timezone">;
   section?: { title: string; subtitle: string };
   navigation?: SiteContent["navigation"];
 }) {
@@ -95,7 +96,11 @@ export function SiteFooter({
             ))}
           </nav>
         </div>
-        <FooterBottom name={profile.name} />
+        <FooterBottom
+          name={profile.name}
+          location={profile.location}
+          timezone={profile.timezone}
+        />
       </div>
     </footer>
   );
