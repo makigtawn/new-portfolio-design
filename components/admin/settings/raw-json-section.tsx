@@ -59,7 +59,7 @@ export function RawJsonSection({
     }
     onApplyRawJson(result.data);
     setRawJsonDraft(null);
-    setRawSuccess("Applied JSON to draft. Click Save all changes to publish.");
+    setRawSuccess("Applied JSON to the draft. Click Save draft when ready.");
   }
 
   return (

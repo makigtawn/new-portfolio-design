@@ -36,9 +36,6 @@ export function ServicesPanel({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted text-sm">
-          {services.length} service{services.length === 1 ? "" : "s"}
-        </p>
         <Button
           type="button"
           onClick={() => onChange([...services, createNewService()])}
@@ -102,6 +99,18 @@ export function ServicesPanel({
                     })
                   }
                 />
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={service.visible}
+                    onChange={(event) =>
+                      updateService(index, {
+                        visible: event.currentTarget.checked,
+                      })
+                    }
+                  />
+                  Visible on the public website
+                </label>
               </fieldset>
             );
           })}

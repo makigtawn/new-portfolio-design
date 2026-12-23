@@ -14,6 +14,7 @@ import {
 import type { SiteContent } from "@/src/lib/content/schema";
 import {
   fetchStorageStatus,
+  createAdminPreview,
   logoutAdmin,
   publishAdminContent,
   saveAdminContent,
@@ -21,6 +22,7 @@ import {
 
 export const EMPTY_ERROR_COUNTS: Record<AdminSectionId, number> = {
   projects: 0,
+  pages: 0,
   experience: 0,
   services: 0,
   profile: 0,
@@ -104,7 +106,16 @@ export function useAdminEditor(
   useEffect(() => {
     let active = true;
     void fetchStorageStatus().then((result) => {
-      if (active) setDatabaseBacked(result.database);
+      if (!active) return;
+      setDatabaseBacked(result.database);
+      if (!result.database) {
+        setStatus({
+          kind: "error",
+          message:
+            result.error ??
+            "PostgreSQL is unavailable. Saving and publishing are disabled.",
+        });
+      }
     });
     return () => {
       active = false;
@@ -230,6 +241,25 @@ export function useAdminEditor(
     }
   }, [applyValidationFailure, baseContent, clearValidationState, draft]);
 
+  const previewContent = useCallback(async () => {
+    if (dirty) {
+      setStatus({
+        kind: "error",
+        message: "Save the draft before opening the public preview.",
+      });
+      return;
+    }
+    const previewWindow = window.open("about:blank", "portfolio-preview");
+    const result = await createAdminPreview();
+    if (!result.ok) {
+      previewWindow?.close();
+      setStatus({ kind: "error", message: result.error });
+      return;
+    }
+    if (previewWindow) previewWindow.location.href = result.data.url;
+    else window.location.assign(result.data.url);
+  }, [dirty]);
+
   useEffect(() => {
     if (
       !dirty ||
@@ -316,6 +346,7 @@ export function useAdminEditor(
     errorsByPath,
     errorCounts,
     saving,
+    databaseBacked,
     dirty,
     savedSlugs,
     discardDialogOpen,
@@ -323,6 +354,7 @@ export function useAdminEditor(
     updateDraft,
     saveContent,
     publishContent,
+    previewContent,
     logout,
     clearCommentNotice,
     handleDiscardConfirm,

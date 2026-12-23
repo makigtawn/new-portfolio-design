@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   Briefcase,
   ExternalLink,
+  Files,
   FolderKanban,
   LogOut,
   Palette,
@@ -28,6 +29,7 @@ const SECTION_ICONS: Record<
   }>
 > = {
   projects: FolderKanban,
+  pages: Files,
   experience: Briefcase,
   services: Wrench,
   profile: User,
@@ -42,12 +44,18 @@ export function AdminNavList({
   onSelect,
 }: {
   activeSection: AdminSectionId;
-  counts: { projects: number; experience: number; services: number };
+  counts: {
+    projects: number;
+    pages: number;
+    experience: number;
+    services: number;
+  };
   errorCounts: Record<AdminSectionId, number>;
   onSelect: (section: AdminSectionId) => void;
 }) {
   function getBadgeText(id: AdminSectionId): string | null {
     if (id === "projects") return String(counts.projects);
+    if (id === "pages") return String(counts.pages);
     if (id === "experience") return String(counts.experience);
     if (id === "services") return String(counts.services);
     return null;
@@ -65,6 +73,7 @@ export function AdminNavList({
             <button
               type="button"
               aria-current={isCurrent ? "page" : undefined}
+              title={section.description}
               onClick={() => onSelect(section.id)}
               className={cn(
                 "flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors",

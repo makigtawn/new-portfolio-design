@@ -5,6 +5,7 @@ import { TextAreaField, TextField } from "@/components/ui/form-field";
 import { ImageField } from "@/components/admin/image-field";
 import { ImportExportSection } from "@/components/admin/settings/import-export-section";
 import { RawJsonSection } from "@/components/admin/settings/raw-json-section";
+import { PublicCopySection } from "@/components/admin/settings/public-copy-section";
 import type { SiteContent } from "@/src/lib/content/schema";
 
 type SettingsPanelProps = {
@@ -13,6 +14,7 @@ type SettingsPanelProps = {
   onChangeSeo: (seo: SiteContent["seo"]) => void;
   onClearComment: () => void;
   onApplyRawJson: (next: SiteContent) => void;
+  onChangeContent: (next: SiteContent) => void;
 };
 
 export function SettingsPanel({
@@ -21,6 +23,7 @@ export function SettingsPanel({
   onChangeSeo,
   onClearComment,
   onApplyRawJson,
+  onChangeContent,
 }: SettingsPanelProps) {
   return (
     <div className="space-y-8">
@@ -79,6 +82,40 @@ export function SettingsPanel({
         }
       />
 
+      <ImageField
+        id="seo-favicon"
+        label="Browser icon (favicon)"
+        src={content.seo.favicon?.src ?? ""}
+        alt={content.seo.favicon?.alt ?? "Site favicon"}
+        onChangeSrc={(src) =>
+          onChangeSeo({
+            ...content.seo,
+            favicon: src
+              ? {
+                  src,
+                  alt: content.seo.favicon?.alt ?? "Site favicon",
+                }
+              : undefined,
+          })
+        }
+        onChangeAlt={(alt) => {
+          if (content.seo.favicon)
+            onChangeSeo({
+              ...content.seo,
+              favicon: { ...content.seo.favicon, alt },
+            });
+        }}
+      />
+
+      <details className="border-line rounded-lg border p-5">
+        <summary className="cursor-pointer text-sm font-medium">
+          Site labels and utility-page text
+        </summary>
+        <div className="mt-5">
+          <PublicCopySection content={content} onChange={onChangeContent} />
+        </div>
+      </details>
+
       {content._comment ? (
         <section
           aria-labelledby="comment-heading"
@@ -88,9 +125,6 @@ export function SettingsPanel({
             <h2 id="comment-heading" className="text-sm font-medium">
               Placeholder notice in site.json
             </h2>
-            <p className="text-muted mt-1 text-xs leading-relaxed">
-              {content._comment}
-            </p>
           </div>
           <Button
             type="button"
@@ -103,9 +137,15 @@ export function SettingsPanel({
         </section>
       ) : null}
 
-      <RawJsonSection content={content} onApplyRawJson={onApplyRawJson} />
-
-      <ImportExportSection />
+      <details className="border-line rounded-lg border p-5">
+        <summary className="cursor-pointer text-sm font-medium">
+          Advanced tools
+        </summary>
+        <div className="mt-5 space-y-5">
+          <ImportExportSection />
+          <RawJsonSection content={content} onApplyRawJson={onApplyRawJson} />
+        </div>
+      </details>
     </div>
   );
 }

@@ -67,6 +67,23 @@ export function StructurePanel({
               rows={2}
               placeholder="TypeScript, React, Next.js"
             />
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={group.visible}
+                onChange={(event) =>
+                  onChange({
+                    ...content,
+                    skillGroups: skillGroups.map((entry, entryIndex) =>
+                      entryIndex === index
+                        ? { ...entry, visible: event.currentTarget.checked }
+                        : entry,
+                    ),
+                  })
+                }
+              />
+              Visible
+            </label>
             <ReorderControls
               index={index}
               total={skillGroups.length}
@@ -104,7 +121,12 @@ export function StructurePanel({
               ...content,
               skillGroups: [
                 ...skillGroups,
-                { title: "", skills: [""], sortOrder: skillGroups.length },
+                {
+                  title: "",
+                  skills: [""],
+                  sortOrder: skillGroups.length,
+                  visible: true,
+                },
               ],
             })
           }
@@ -207,20 +229,44 @@ export function StructurePanel({
               />
               Show testimonial
             </label>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() =>
+            <ReorderControls
+              index={index}
+              total={content.testimonials?.length ?? 0}
+              itemLabel={`testimonial ${index + 1}`}
+              onMoveUp={() =>
                 onChange({
                   ...content,
-                  testimonials: content.testimonials?.filter(
-                    (_, i) => i !== index,
-                  ),
+                  testimonials: moveArrayItem(
+                    content.testimonials ?? [],
+                    index,
+                    index - 1,
+                  ).map((item, sortOrder) => ({ ...item, sortOrder })),
                 })
               }
-            >
-              Remove testimonial {index + 1}
-            </Button>
+              onMoveDown={() =>
+                onChange({
+                  ...content,
+                  testimonials: moveArrayItem(
+                    content.testimonials ?? [],
+                    index,
+                    index + 1,
+                  ).map((item, sortOrder) => ({ ...item, sortOrder })),
+                })
+              }
+              onRemove={() => {
+                if (
+                  window.confirm(
+                    `Remove testimonial from ${testimonial.authorName || "this person"}?`,
+                  )
+                )
+                  onChange({
+                    ...content,
+                    testimonials: content.testimonials
+                      ?.filter((_, i) => i !== index)
+                      .map((item, sortOrder) => ({ ...item, sortOrder })),
+                  });
+              }}
+            />
             <label className="flex items-start gap-2 text-xs">
               <input
                 type="checkbox"

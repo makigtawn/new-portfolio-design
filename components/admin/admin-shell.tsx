@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Menu, RotateCcw, X } from "lucide-react";
+import { Eye, Menu, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminCommandPalette } from "@/components/admin/shell/admin-command-palette";
 import {
@@ -23,16 +23,20 @@ type AdminShellProps = {
   onSelectSection: (section: AdminSectionId) => void;
   counts: {
     projects: number;
+    pages: number;
     experience: number;
     services: number;
   };
   errorCounts: Record<AdminSectionId, number>;
   dirty: boolean;
+  hasUnpublishedChanges: boolean;
   saving: boolean;
+  databaseBacked: boolean;
   status: { kind: "idle" | "saved" | "published" | "error"; message: string };
   validationIssues: ValidationIssue[];
   onSave: () => void;
   onPublish: () => void;
+  onPreview: () => void;
   onRequestDiscard: () => void;
   onLogout: () => void;
   children: React.ReactNode;
@@ -45,11 +49,14 @@ export function AdminShell({
   counts,
   errorCounts,
   dirty,
+  hasUnpublishedChanges,
   saving,
+  databaseBacked,
   status,
   validationIssues,
   onSave,
   onPublish,
+  onPreview,
   onRequestDiscard,
   onLogout,
   children,
@@ -116,7 +123,13 @@ export function AdminShell({
                 : "border-line bg-wash/60 text-muted",
             )}
           >
-            {saving ? "Saving…" : dirty ? "Unsaved" : "Saved"}
+            {saving
+              ? "Saving…"
+              : dirty
+                ? "Unsaved"
+                : hasUnpublishedChanges
+                  ? "Draft ready"
+                  : "Published"}
           </span>
         </div>
       </header>
@@ -217,7 +230,9 @@ export function AdminShell({
                   ? "Saving…"
                   : dirty
                     ? "Unsaved edits"
-                    : "All edits saved"}
+                    : hasUnpublishedChanges
+                      ? "Draft ready to publish"
+                      : "Published site is up to date"}
               </span>
               {dirty ? (
                 <Button
@@ -233,20 +248,31 @@ export function AdminShell({
               <Button
                 type="button"
                 onClick={onSave}
-                disabled={saving || !dirty}
+                disabled={saving || !dirty || !databaseBacked}
               >
-                {saving ? "Saving…" : "Save all changes"}
+                {saving ? "Saving…" : "Save draft"}
+              </Button>
+              <Button
+                type="button"
+                onClick={onPreview}
+                disabled={saving || dirty || !databaseBacked}
+                variant="outline"
+                title={dirty ? "Save the draft before previewing" : undefined}
+              >
+                <Eye aria-hidden="true" size={14} />
+                Preview draft
               </Button>
               <Button
                 type="button"
                 onClick={onPublish}
-                disabled={saving}
+                disabled={saving || !databaseBacked}
                 variant="outline"
               >
-                Publish
+                Publish changes
               </Button>
             </div>
           </div>
+
 
           <AdminStatusBanners
             status={status}

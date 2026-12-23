@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FileText, Trash2 } from "lucide-react";
 import {
+  deleteAdminMedia,
   listAdminMedia,
   updateAdminMediaAlt,
   type MediaItem,
@@ -18,8 +20,13 @@ export function MediaLibrary() {
     setLoading(true);
     setError("");
     try {
-      const items = await listAdminMedia(query);
-      setMedia(items);
+      const result = await listAdminMedia(query);
+      if (!result.ok) {
+        setError(result.error);
+        setMedia([]);
+        return;
+      }
+      setMedia(result.data.media);
     } catch {
       setError("Media could not be loaded.");
     } finally {
@@ -30,8 +37,13 @@ export function MediaLibrary() {
   useEffect(() => {
     let active = true;
     listAdminMedia("")
-      .then((items) => {
-        if (active) setMedia(items);
+      .then((result) => {
+        if (!active) return;
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        setMedia(result.data.media);
       })
       .catch(() => {
         if (active) setError("Media could not be loaded.");
@@ -60,6 +72,16 @@ export function MediaLibrary() {
         entry.id === item.id ? { ...entry, altText } : entry,
       ),
     );
+  }
+
+  async function remove(item: MediaItem) {
+    if (!window.confirm("Delete this asset? It cannot be restored.")) return;
+    const result = await deleteAdminMedia(item.id);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setMedia((current) => current.filter((entry) => entry.id !== item.id));
   }
 
   return (
@@ -105,12 +127,19 @@ export function MediaLibrary() {
                 className="border-line overflow-hidden rounded-lg border"
               >
                 <div className="bg-wash aspect-square">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.url}
-                    alt={item.altText ?? ""}
-                    className="h-full w-full object-cover"
-                  />
+                  {item.mimeType.startsWith("image/") ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.url}
+                      alt={item.altText ?? ""}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="text-muted flex h-full flex-col items-center justify-center gap-2">
+                      <FileText aria-hidden="true" size={32} />
+                      <span className="text-xs">PDF document</span>
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-2 p-3">
                   <p className="text-muted text-xs">
@@ -119,16 +148,40 @@ export function MediaLibrary() {
                   <p
                     className={item.altText ? "text-sm" : "text-accent text-sm"}
                   >
-                    {item.altText ?? "Missing alt text"}
+                    {item.mimeType.startsWith("image/")
+                      ? (item.altText ?? "Missing alt text")
+                      : item.url.split("/").at(-1)}
                   </p>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void updateAlt(item)}
-                  >
-                    {item.altText ? "Edit alt text" : "Add alt text"}
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    {item.mimeType.startsWith("image/") ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void updateAlt(item)}
+                      >
+                        {item.altText ? "Edit alt text" : "Add alt text"}
+                      </Button>
+                    ) : (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="border-control-line inline-flex min-h-9 items-center rounded-md border px-3 text-xs font-medium"
+                      >
+                        Open file
+                      </a>
+                    )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      aria-label="Delete asset"
+                      onClick={() => void remove(item)}
+                    >
+                      <Trash2 aria-hidden="true" size={14} />
+                    </Button>
+                  </div>
                 </div>
               </article>
             ))}
