@@ -4,7 +4,10 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EducationSection } from "@/components/admin/experience/education-section";
 import { WorkExperienceSection } from "@/components/admin/experience/work-experience-section";
+import { CredentialsSection } from "@/components/admin/experience/credentials-section";
 import type {
+  AchievementItem,
+  CertificationItem,
   EducationItem,
   ExperienceItem,
 } from "@/src/lib/admin/content-helpers";
@@ -15,6 +18,10 @@ type ExperiencePanelProps = {
   errorsByPath: Record<string, string>;
   onChangeExperience: (experience: ExperienceItem[]) => void;
   onChangeEducation: (education: EducationItem[]) => void;
+  certifications: CertificationItem[];
+  achievements: AchievementItem[];
+  onChangeCertifications: (items: CertificationItem[]) => void;
+  onChangeAchievements: (items: AchievementItem[]) => void;
 };
 
 export function ExperiencePanel({
@@ -23,6 +30,10 @@ export function ExperiencePanel({
   errorsByPath,
   onChangeExperience,
   onChangeEducation,
+  certifications,
+  achievements,
+  onChangeCertifications,
+  onChangeAchievements,
 }: ExperiencePanelProps) {
   const [deleteConfirm, setDeleteConfirm] = useState<
     | { kind: "experience"; index: number; label: string }
@@ -62,6 +73,13 @@ export function ExperiencePanel({
         onRequestDelete={(index, label) =>
           setDeleteConfirm({ kind: "education", index, label })
         }
+      />
+
+      <CredentialsSection
+        certifications={certifications}
+        achievements={achievements}
+        onChangeCertifications={onChangeCertifications}
+        onChangeAchievements={onChangeAchievements}
       />
 
       <ConfirmDialog

@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextAreaField, TextField } from "@/components/ui/form-field";
 import { ImageField } from "@/components/admin/image-field";
+import { DocumentField } from "@/components/admin/document-field";
 import type { Profile } from "@/src/lib/content/schema";
 
 type ProfileIdentitySectionProps = {
@@ -72,6 +73,18 @@ export function ProfileIdentitySection({
             }
           />
         </div>
+
+        <TextField
+          id="profile-timezone"
+          label="Timezone"
+          type="text"
+          value={profile.timezone}
+          error={errorsByPath["profile.timezone"]}
+          placeholder="Africa/Addis_Ababa (EAT, UTC+3)"
+          onChange={(event) =>
+            onUpdateProfile({ timezone: event.currentTarget.value })
+          }
+        />
 
         <TextAreaField
           id="profile-bio"
@@ -157,23 +170,12 @@ export function ProfileIdentitySection({
                 })
               }
             />
-            <TextField
-              id="profile-resume-href"
-              label="File path in public/"
-              type="text"
-              value={profile.resume.href}
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder="/resume.pdf"
-              error={errorsByPath["profile.resume.href"]}
-              onChange={(event) =>
-                onUpdateProfile({
-                  resume: {
-                    ...profile.resume!,
-                    href: event.currentTarget.value,
-                  },
-                })
+            <DocumentField
+              id="profile-resume"
+              label="Résumé PDF"
+              path={profile.resume.href}
+              onChange={(href) =>
+                onUpdateProfile({ resume: { ...profile.resume!, href } })
               }
             />
           </div>

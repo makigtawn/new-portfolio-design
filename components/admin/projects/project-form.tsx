@@ -173,6 +173,19 @@ export function ProjectForm({
             </label>
           </div>
         </div>
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            checked={project.visible}
+            onChange={(event) =>
+              onUpdate({ visible: event.currentTarget.checked })
+            }
+            className="accent-accent size-4"
+          />
+          <span className="text-sm font-medium">
+            Visible on the public website
+          </span>
+        </label>
       </fieldset>
 
       {/* Cover Image */}
@@ -248,6 +261,71 @@ export function ProjectForm({
         errPrefix={errPrefix}
         onUpdate={onUpdate}
       />
+      <fieldset className="border-line space-y-5 rounded-lg border p-5">
+        <legend className="px-1 text-sm font-medium">
+          Search and social sharing
+        </legend>
+        <p className="text-muted text-sm">
+          Leave these blank to use the project title, summary and cover image.
+        </p>
+        <TextField
+          id={`project-seo-title-${index}`}
+          label="Search title (optional)"
+          value={project.seo?.title ?? ""}
+          onChange={(event) =>
+            onUpdate({
+              seo: {
+                ...project.seo,
+                title: event.currentTarget.value || undefined,
+              },
+            })
+          }
+        />
+        <TextAreaField
+          id={`project-seo-description-${index}`}
+          label="Search description (optional)"
+          rows={2}
+          value={project.seo?.description ?? ""}
+          onChange={(event) =>
+            onUpdate({
+              seo: {
+                ...project.seo,
+                description: event.currentTarget.value || undefined,
+              },
+            })
+          }
+        />
+        <ImageField
+          id={`project-seo-image-${index}`}
+          label="Social sharing image (optional)"
+          src={project.seo?.ogImage?.src ?? ""}
+          alt={project.seo?.ogImage?.alt ?? ""}
+          onChangeSrc={(src) =>
+            onUpdate({
+              seo: {
+                ...project.seo,
+                ogImage: src
+                  ? {
+                      src,
+                      alt:
+                        project.seo?.ogImage?.alt ||
+                        `${project.title} social preview`,
+                    }
+                  : undefined,
+              },
+            })
+          }
+          onChangeAlt={(alt) => {
+            if (project.seo?.ogImage)
+              onUpdate({
+                seo: {
+                  ...project.seo,
+                  ogImage: { ...project.seo.ogImage, alt },
+                },
+              });
+          }}
+        />
+      </fieldset>
     </div>
   );
 }

@@ -48,6 +48,22 @@ export function ApproachFields({
                 />
               </label>
             ))}
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={step.visible}
+                onChange={(event) =>
+                  update(
+                    steps.map((item, itemIndex) =>
+                      itemIndex === index
+                        ? { ...item, visible: event.currentTarget.checked }
+                        : item,
+                    ),
+                  )
+                }
+              />
+              Visible
+            </label>
             <ReorderControls
               index={index}
               total={steps.length}
@@ -69,6 +85,7 @@ export function ApproachFields({
               title: "",
               copy: "",
               sortOrder: steps.length,
+              visible: true,
             },
           ])
         }
