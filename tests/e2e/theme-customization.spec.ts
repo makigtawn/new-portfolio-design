@@ -79,15 +79,16 @@ test.describe("theme customization with PostgreSQL", () => {
         .getByRole("button", { name: /^Appearance/ })
         .click();
     await openTheme();
+    await page.getByText("Fine-tune colors", { exact: true }).click();
     const preview = page
       .frameLocator('iframe[title="Website appearance preview"]')
       .locator(".site-appearance");
-    await page.getByLabel("Preview and edit palette").selectOption("dark");
+    await page.getByLabel("Color set to edit").selectOption("dark");
     await expect(preview).toHaveCSS("background-color", "rgb(27, 26, 23)");
     await expect(
-      page.getByText("All edits saved", { exact: true }),
+      page.getByText("Published site is up to date", { exact: true }),
     ).toBeVisible();
-    await page.getByLabel("Preview and edit palette").selectOption("light");
+    await page.getByLabel("Color set to edit").selectOption("light");
     await page.getByLabel("Page background", { exact: true }).fill("#FFF4E8");
     await expect(preview).toHaveCSS("background-color", "rgb(255, 244, 232)");
     await page
@@ -109,10 +110,11 @@ test.describe("theme customization with PostgreSQL", () => {
     expect(
       siteContentSchema.parse(stored.content).theme?.colors.light.background,
     ).toBe("#F6F3EE");
-    await page.getByRole("button", { name: "Save all changes" }).click();
+    await page.getByRole("button", { name: "Save draft" }).click();
     await expect(page.getByRole("status")).toContainText("Draft saved");
     await page.reload();
     await openTheme();
+    await page.getByText("Fine-tune colors", { exact: true }).click();
     await expect(
       page.getByLabel("Page background", { exact: true }),
     ).toHaveValue("#FFF4E8");
@@ -130,7 +132,7 @@ test.describe("theme customization with PostgreSQL", () => {
       "background-color",
       "rgb(246, 243, 238)",
     );
-    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await page.getByRole("button", { name: "Publish changes" }).click();
     await expect(page.getByRole("status")).toContainText("published");
     await visitor.reload();
     await expect(visitor.locator("body")).toHaveCSS(
@@ -148,11 +150,11 @@ test.describe("theme customization with PostgreSQL", () => {
       "background-color",
       "rgb(255, 244, 232)",
     );
-    await page.getByLabel("Preview and edit palette").selectOption("dark");
+    await page.getByLabel("Color set to edit").selectOption("dark");
     await page.getByLabel("Page background", { exact: true }).fill("#201D19");
     await expect(preview).toHaveCSS("background-color", "rgb(32, 29, 25)");
     await page.getByLabel("Visitor theme mode").selectOption("dark");
-    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await page.getByRole("button", { name: "Publish changes" }).click();
     await expect(page.getByRole("status")).toContainText("published");
     await visitor.emulateMedia({ colorScheme: "light" });
     await visitor.reload();
@@ -165,7 +167,7 @@ test.describe("theme customization with PostgreSQL", () => {
       "rgb(255, 248, 242)",
     );
     await page.getByLabel("Visitor theme mode").selectOption("system");
-    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await page.getByRole("button", { name: "Publish changes" }).click();
     await expect(page.getByRole("status")).toContainText("published");
     await visitor.reload();
     await expect(visitor.locator("body")).toHaveCSS(
@@ -180,7 +182,7 @@ test.describe("theme customization with PostgreSQL", () => {
     await page
       .getByLabel("Headings and body text", { exact: true })
       .fill("#201D19");
-    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await page.getByRole("button", { name: "Publish changes" }).click();
     await expect(
       page.getByRole("alert").filter({ hasText: "requires" }),
     ).toContainText("requires");
@@ -205,7 +207,7 @@ test.describe("theme customization with PostgreSQL", () => {
     await expect(
       page.getByLabel("Headings and body text", { exact: true }),
     ).toHaveAttribute("aria-invalid", "true");
-    await page.getByRole("button", { name: "Save all changes" }).click();
+    await page.getByRole("button", { name: "Save draft" }).click();
     await expect(
       page.getByRole("alert").filter({ hasText: "six-digit" }),
     ).toContainText("six-digit");
@@ -224,6 +226,7 @@ test.describe("theme customization with PostgreSQL", () => {
       .getByRole("navigation", { name: "Admin sections" })
       .getByRole("button", { name: /^Appearance/ })
       .click();
+    await page.getByText("Fine-tune colors", { exact: true }).click();
     const accent = page.getByLabel("Primary button and accent color", {
       exact: true,
     });
@@ -240,7 +243,7 @@ test.describe("theme customization with PostgreSQL", () => {
       },
       { times: 1 },
     );
-    await page.getByRole("button", { name: "Save all changes" }).click();
+    await page.getByRole("button", { name: "Save draft" }).click();
     await accent.fill("#603020");
     release();
     await expect(page.getByRole("status")).toContainText("Draft saved");
@@ -258,7 +261,7 @@ test.describe("theme customization with PostgreSQL", () => {
         }),
       { times: 1 },
     );
-    await page.getByRole("button", { name: "Save all changes" }).click();
+    await page.getByRole("button", { name: "Save draft" }).click();
     await expect(
       page.getByRole("alert").filter({ hasText: "Test database unavailable" }),
     ).toBeVisible();
@@ -266,13 +269,14 @@ test.describe("theme customization with PostgreSQL", () => {
     await expect(
       page.getByText("Unsaved edits", { exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Save all changes" }).click();
+    await page.getByRole("button", { name: "Save draft" }).click();
     await expect(page.getByRole("status")).toContainText("Draft saved");
     await page.reload();
     await page
       .getByRole("navigation", { name: "Admin sections" })
       .getByRole("button", { name: /^Appearance/ })
       .click();
+    await page.getByText("Fine-tune colors", { exact: true }).click();
     await expect(accent).toHaveValue("#603020");
   });
   test("publishes a complete visual configuration and uploaded media without rebuilding", async ({
@@ -296,6 +300,7 @@ test.describe("theme customization with PostgreSQL", () => {
         .getByRole("button", { name: /^Appearance/ })
         .click();
     await openAppearance();
+    await page.getByText("Fine-tune colors", { exact: true }).click();
     const frame = page.frameLocator(
       'iframe[title="Website appearance preview"]',
     );
@@ -461,9 +466,7 @@ test.describe("theme customization with PostgreSQL", () => {
       frame.getByRole("heading", { name: seed.projects[0].title, exact: true }),
     ).toHaveCSS("font-family", /Georgia/);
     await page.getByLabel("Preview page", { exact: true }).selectOption("");
-    await page
-      .getByRole("button", { name: "Save all changes", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Save draft", exact: true }).click();
     await expect(
       page.getByRole("status").filter({ hasText: "Draft saved" }),
     ).toBeVisible();
@@ -474,7 +477,9 @@ test.describe("theme customization with PostgreSQL", () => {
       "Georgia",
     );
     await expect(frame.getByAltText("CMS uploaded hero")).toBeVisible();
-    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Publish changes", exact: true })
+      .click();
     await expect(
       page.getByRole("status").filter({ hasText: "published" }),
     ).toBeVisible();

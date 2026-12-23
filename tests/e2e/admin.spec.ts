@@ -100,7 +100,7 @@ test.describe("admin behavior against PostgreSQL", () => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin$/);
     await expect(
-      page.getByRole("button", { name: "Save all changes" }),
+      page.getByRole("button", { name: "Save draft" }),
     ).toBeVisible();
     expect(
       (await context.cookies()).some(
@@ -132,7 +132,7 @@ test.describe("admin behavior against PostgreSQL", () => {
     await openSection(page, "Profile");
     const emailInput = page.getByLabel("Contact email");
     await emailInput.fill("not-an-email");
-    await page.getByRole("button", { name: "Save all changes" }).click();
+    await page.getByRole("button", { name: "Save draft" }).click();
 
     const alert = page.locator("#profile-email-error");
     await expect(alert).toContainText(/email/i);
@@ -147,7 +147,7 @@ test.describe("admin behavior against PostgreSQL", () => {
     await page
       .getByLabel(/Bio \(About \/ Approach section\)/)
       .fill("Database-backed proof point.");
-    await page.getByRole("button", { name: "Save all changes" }).click();
+    await page.getByRole("button", { name: "Save draft" }).click();
     await expect(page.getByRole("status")).toContainText("Draft saved");
     await page.reload();
     await openSection(page, "Profile");
@@ -175,7 +175,7 @@ test.describe("admin behavior against PostgreSQL", () => {
     await page
       .getByLabel(/Bio \(About \/ Approach section\)/)
       .fill("Stale edit");
-    await page.getByRole("button", { name: "Save all changes" }).click();
+    await page.getByRole("button", { name: "Save draft" }).click();
     await expect(
       page.getByText(/The draft changed since you loaded it/),
     ).toBeVisible();
@@ -194,7 +194,9 @@ test.describe("admin behavior against PostgreSQL", () => {
     await openSection(page, "Projects");
     await page.getByRole("button", { name: "New project" }).click();
 
-    await page.getByLabel("Title").fill("Portfolio Telemetry Helper");
+    await page
+      .getByLabel("Title", { exact: true })
+      .fill("Portfolio Telemetry Helper");
     await expect(page.getByLabel("URL slug")).toHaveValue(
       "portfolio-telemetry-helper",
     );
@@ -203,6 +205,7 @@ test.describe("admin behavior against PostgreSQL", () => {
       .getByLabel("Summary")
       .fill("Lightweight helper for validating static portfolio deploys.");
     await page
+      .getByRole("group", { name: "Cover image" })
       .getByLabel("Alt text")
       .fill("Dashboard preview showing build status and asset checks");
     await page
@@ -224,7 +227,7 @@ test.describe("admin behavior against PostgreSQL", () => {
       .getByLabel("URL", { exact: true })
       .fill("https://github.com/makigtawn/telemetry-helper");
 
-    await page.getByRole("button", { name: "Preview" }).click();
+    await page.getByRole("button", { name: "Preview", exact: true }).click();
     const previewDialog = page.getByRole("dialog");
     await expect(previewDialog).toBeVisible();
     await expect(previewDialog).toContainText("Portfolio Telemetry Helper");
@@ -237,7 +240,7 @@ test.describe("admin behavior against PostgreSQL", () => {
     await page.getByRole("button", { name: "Back to projects" }).click();
     await expect(page.getByText("Portfolio Telemetry Helper")).toBeVisible();
 
-    await page.getByRole("button", { name: "Save all changes" }).click();
+    await page.getByRole("button", { name: "Save draft" }).click();
     await expect(page.getByRole("status")).toContainText("Draft saved");
     expect(
       siteContentSchema
@@ -286,7 +289,80 @@ test.describe("admin behavior against PostgreSQL", () => {
     const discardDialog = page.getByRole("dialog");
     await expect(discardDialog).toContainText("Discard unsaved edits?");
     await discardDialog.getByRole("button", { name: "Discard edits" }).click();
-    await expect(page.getByText("All edits saved")).toBeVisible();
+    await expect(page.getByText("Published site is up to date")).toBeVisible();
+  });
+
+  test("creates, publishes, hides and restores a reusable public page", async ({
+    page,
+    context,
+  }) => {
+    await logIn(page);
+    await openSection(page, "Pages");
+    await page.getByRole("button", { name: "New page" }).click();
+    await page.getByLabel("Page title").fill("Speaking and workshops");
+    await page.getByLabel("URL slug").fill("speaking-workshops");
+    await page
+      .getByLabel("Page summary")
+      .fill("Talks and practical workshops available for teams.");
+    await page.getByLabel("Publicly visible").check();
+    await page.getByLabel("Add to site navigation").check();
+    await page.getByLabel("Section title").fill("Available sessions");
+    await page
+      .getByLabel("Section content")
+      .fill("Custom page content saved and published from the CMS.");
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await expect(page.getByRole("status")).toContainText("Draft saved");
+    await page.getByRole("button", { name: "Publish changes" }).click();
+    await expect(page.getByRole("status")).toContainText("published");
+
+    const visitor = await context.newPage();
+    await visitor.goto("/pages/speaking-workshops");
+    await expect(
+      visitor.getByRole("heading", { name: "Speaking and workshops" }),
+    ).toBeVisible();
+    await expect(visitor.getByText(/Custom page content/)).toBeVisible();
+    await expect(
+      visitor
+        .getByRole("navigation", { name: "Primary" })
+        .getByRole("link", { name: "Speaking and workshops" }),
+    ).toBeVisible();
+
+    await page.getByLabel("Publicly visible").uncheck();
+    const hiddenSave = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/admin/content") &&
+        response.request().method() === "PUT",
+    );
+    await page.getByRole("button", { name: "Save draft" }).click();
+    expect((await hiddenSave).status()).toBe(200);
+    const hiddenPublish = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/admin/publish") &&
+        response.request().method() === "POST",
+    );
+    await page.getByRole("button", { name: "Publish changes" }).click();
+    expect((await hiddenPublish).status()).toBe(200);
+    expect((await visitor.reload())?.status()).toBe(404);
+
+    await page.getByLabel("Publicly visible").check();
+    const restoredSave = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/admin/content") &&
+        response.request().method() === "PUT",
+    );
+    await page.getByRole("button", { name: "Save draft" }).click();
+    expect((await restoredSave).status()).toBe(200);
+    const restoredPublish = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/admin/publish") &&
+        response.request().method() === "POST",
+    );
+    await page.getByRole("button", { name: "Publish changes" }).click();
+    expect((await restoredPublish).status()).toBe(200);
+    await visitor.reload();
+    await expect(
+      visitor.getByRole("heading", { name: "Speaking and workshops" }),
+    ).toBeVisible();
   });
 
   test("uploads a valid JPEG and rejects an executable named .jpg", async ({
@@ -426,7 +502,7 @@ test("every imported project is editable, persists, and publishes to its public 
   await location
     .getByRole("button", { name: "Unfeature", exact: true })
     .click();
-  await page.getByRole("button", { name: "Save all changes" }).click();
+  await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.getByRole("status")).toContainText("Draft saved");
   await page.reload();
   await openSection(page, "Projects");
@@ -444,7 +520,9 @@ test("every imported project is editable, persists, and publishes to its public 
   expect(
     stored.projects.find((p) => p.slug === "location-coffee")?.featured,
   ).toBe(false);
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Publish changes", exact: true })
+    .click();
   await expect(page.getByRole("status")).toContainText("published");
   const visitor = await context.newPage();
   for (const project of seed.projects) {

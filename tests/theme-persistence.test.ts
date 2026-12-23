@@ -63,6 +63,17 @@ describe.skipIf(!testUrl)("theme persistence with isolated PostgreSQL", () => {
     await database.publishDraft(original);
     const edited = structuredClone(original);
     edited.theme.colors.light.accent = "#704030";
+    edited.labels.projects = "Selected projects";
+    edited.projects[0].summary = "Database-backed project summary";
+    edited.certifications = [
+      {
+        title: "Production CMS",
+        issuer: "Portfolio test",
+        period: "2026",
+        visible: true,
+        sortOrder: 0,
+      },
+    ];
     const normalized = normalizeSiteContentForSave(edited);
     expect(
       (await save(request({ expectedContent: original, content: normalized })))
@@ -70,6 +81,9 @@ describe.skipIf(!testUrl)("theme persistence with isolated PostgreSQL", () => {
     ).toBe(200);
     expect((await database.getDatabaseContent("draft"))?.theme).toEqual(
       edited.theme,
+    );
+    expect((await database.getDatabaseContent("draft"))?.labels.projects).toBe(
+      "Selected projects",
     );
     expect((await database.getDatabaseContent("published"))?.theme).toEqual(
       original.theme,
@@ -86,6 +100,9 @@ describe.skipIf(!testUrl)("theme persistence with isolated PostgreSQL", () => {
     expect((await loaded.getPublishedSiteContent()).theme).toEqual(
       edited.theme,
     );
+    expect(
+      (await loaded.getPublishedSiteContent()).certifications[0]?.title,
+    ).toBe("Production CMS");
     expect(await prisma.revision.count()).toBe(3);
   });
   it("rejects stale saves and keeps the latest draft", async () => {
@@ -234,6 +251,34 @@ describe.skipIf(!testUrl)("theme persistence with isolated PostgreSQL", () => {
     ).metadata();
     expect(decoded.width).toBe(30);
     expect(decoded.height).toBe(20);
+    await prisma.media.delete({ where: { id: result.mediaId } });
+  });
+
+  it("stores and serves a résumé PDF from PostgreSQL", async () => {
+    const upload = (await import("@/app/api/admin/asset/route")).POST;
+    const serve = (await import("@/app/uploads/[filename]/route")).GET;
+    const form = new FormData();
+    form.set(
+      "file",
+      new File([new TextEncoder().encode("%PDF-1.4\n%%EOF")], "resume.pdf", {
+        type: "application/pdf",
+      }),
+    );
+    const response = await upload(
+      new Request("http://localhost/api/admin/asset", {
+        method: "POST",
+        body: form,
+      }),
+    );
+    expect(response.status).toBe(200);
+    const result = (await response.json()) as { path: string; mediaId: string };
+    const document = await serve(
+      new Request("http://localhost" + result.path),
+      { params: Promise.resolve({ filename: result.path.split("/").at(-1)! }) },
+    );
+    expect(document.status).toBe(200);
+    expect(document.headers.get("content-type")).toBe("application/pdf");
+    expect(await document.text()).toContain("%PDF-1.4");
     await prisma.media.delete({ where: { id: result.mediaId } });
   });
 });
