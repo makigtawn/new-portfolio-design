@@ -15,6 +15,11 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // The CLI configuration parser is unreliable under Node 24; use the
+    // TypeScript compiler API that ships with the installed TypeScript version.
+    useTypeScriptCli: false,
+  },
   devIndicators: false,
   poweredByHeader: false,
   // Keep browser bundles free of production source maps and local source paths.

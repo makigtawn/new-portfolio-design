@@ -38,6 +38,9 @@ export async function POST(request: Request) {
       parsed.data.expectedContent,
     );
     revalidatePath("/", "layout");
+    revalidatePath("/pages/[slug]", "page");
+    revalidatePath("/work/[slug]", "page");
+    revalidatePath("/sitemap.xml", "page");
     return NextResponse.json({ ok: true, storage: "postgresql" });
   } catch (error) {
     if (

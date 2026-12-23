@@ -8,13 +8,15 @@ export async function GET(
   { params }: { params: Promise<{ filename: string }> },
 ) {
   const { filename } = await params;
-  if (!/^[a-zA-Z0-9-]+\.(?:jpg|jpeg|png|webp)$/.test(filename))
+  if (!/^[a-zA-Z0-9-]+\.(?:jpg|jpeg|png|webp|pdf)$/.test(filename))
     return new Response("Not found", { status: 404 });
-  const mime = filename.endsWith(".png")
-    ? "image/png"
-    : filename.endsWith(".webp")
-      ? "image/webp"
-      : "image/jpeg";
+  const mime = filename.endsWith(".pdf")
+    ? "application/pdf"
+    : filename.endsWith(".png")
+      ? "image/png"
+      : filename.endsWith(".webp")
+        ? "image/webp"
+        : "image/jpeg";
   try {
     if (process.env.DATABASE_URL) {
       const media = await getPrisma().media.findUnique({
@@ -27,6 +29,9 @@ export async function GET(
             "Content-Type": media.mimeType,
             "Cache-Control": "public, max-age=31536000, immutable",
             "X-Content-Type-Options": "nosniff",
+            ...(media.mimeType === "application/pdf"
+              ? { "Content-Disposition": "inline" }
+              : {}),
           },
         });
     }

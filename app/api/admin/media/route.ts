@@ -17,22 +17,37 @@ const deleteMediaSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  if (!process.env.DATABASE_URL) return NextResponse.json({ media: [] });
+  if (!process.env.DATABASE_URL)
+    return NextResponse.json(
+      { media: [], error: "PostgreSQL is required for the media library." },
+      { status: 503 },
+    );
   const url = new URL(request.url);
   const search = url.searchParams.get("search")?.trim();
-  const media = await getPrisma().media.findMany({
-    where: search
-      ? {
-          OR: [
-            { storageKey: { contains: search, mode: "insensitive" } },
-            { altText: { contains: search, mode: "insensitive" } },
-          ],
-        }
-      : undefined,
-    orderBy: { createdAt: "desc" },
-    omit: { data: true },
-  });
-  return NextResponse.json({ media });
+  try {
+    const media = await getPrisma().media.findMany({
+      where: search
+        ? {
+            OR: [
+              { storageKey: { contains: search, mode: "insensitive" } },
+              { altText: { contains: search, mode: "insensitive" } },
+            ],
+          }
+        : undefined,
+      orderBy: { createdAt: "desc" },
+      omit: { data: true },
+    });
+    return NextResponse.json({ media });
+  } catch (error) {
+    console.error("Portfolio media library read failed", error);
+    return NextResponse.json(
+      {
+        media: [],
+        error: "The media library could not reach PostgreSQL.",
+      },
+      { status: 503 },
+    );
+  }
 }
 
 export async function PATCH(request: Request) {

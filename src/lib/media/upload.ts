@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { getPrisma } from "@/src/lib/db";
 
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 
 export const IMAGE_SIGNATURES = {
   jpeg: { mime: "image/jpeg", extension: "jpg" },
@@ -107,5 +108,41 @@ export async function processAndStoreImage(
     },
   });
 
+  return { path: publicPath, mediaId: media.id };
+}
+
+export function isPdf(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 5 &&
+    String.fromCharCode(...bytes.subarray(0, 5)) === "%PDF-"
+  );
+}
+
+export async function processAndStoreDocument(
+  file: File,
+  bytes: Uint8Array,
+): Promise<{ path: string; mediaId: string }> {
+  if (!process.env.DATABASE_URL)
+    throw new Error("PostgreSQL is required for uploads.");
+  if (file.type !== "application/pdf" || !isPdf(bytes))
+    throw new Error("The file must be a valid PDF document.");
+  const publicPath = `/uploads/${randomUUID()}.pdf`;
+  if (process.env.MEDIA_STORAGE_DIR) {
+    await mkdir(process.env.MEDIA_STORAGE_DIR, { recursive: true });
+    await writeFile(
+      path.join(process.env.MEDIA_STORAGE_DIR, path.basename(publicPath)),
+      bytes,
+      { flag: "wx" },
+    );
+  }
+  const media = await getPrisma().media.create({
+    data: {
+      data: Buffer.from(bytes),
+      storageKey: publicPath.slice(1),
+      url: publicPath,
+      mimeType: "application/pdf",
+      bytes: file.size,
+    },
+  });
   return { path: publicPath, mediaId: media.id };
 }
