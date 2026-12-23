@@ -7,7 +7,13 @@ import {
 import { slugFromTitle } from "@/src/lib/content/slug";
 
 export type AdminSectionId =
-  "projects" | "experience" | "services" | "profile" | "settings" | "theme";
+  | "projects"
+  | "pages"
+  | "experience"
+  | "services"
+  | "profile"
+  | "settings"
+  | "theme";
 
 export const ADMIN_SECTIONS: ReadonlyArray<{
   id: AdminSectionId;
@@ -19,6 +25,12 @@ export const ADMIN_SECTIONS: ReadonlyArray<{
     label: "Projects",
     description:
       "Manage case studies, cover images, tech stack tags, links, and homepage visibility.",
+  },
+  {
+    id: "pages",
+    label: "Pages",
+    description:
+      "Create and arrange reusable public pages without adding route files.",
   },
   {
     id: "experience",
@@ -76,11 +88,14 @@ export type ValidationSummary =
 export type ExperienceItem = SiteContent["experience"][number];
 export type EducationItem = NonNullable<SiteContent["education"]>[number];
 export type ServiceItem = SiteContent["services"][number];
+export type CertificationItem = SiteContent["certifications"][number];
+export type AchievementItem = SiteContent["achievements"][number];
 
 const FIELD_LABELS: Record<string, string> = {
   profile: "Profile",
   hero: "Hero",
   projects: "Projects",
+  pages: "Pages",
   experience: "Experience",
   education: "Education",
   services: "Services",
@@ -130,7 +145,14 @@ export function mapPathToSection(
 ): AdminSectionId {
   const root = String(path[0] ?? "");
   if (root === "projects") return "projects";
-  if (root === "experience" || root === "education") return "experience";
+  if (root === "pages") return "pages";
+  if (
+    root === "experience" ||
+    root === "education" ||
+    root === "certifications" ||
+    root === "achievements"
+  )
+    return "experience";
   if (root === "services") return "services";
   if (root === "profile" || root === "hero") return "profile";
   if (root === "seo" || root === "_comment") return "settings";
@@ -160,6 +182,8 @@ export function normalizeSiteContentForSave(content: SiteContent): SiteContent {
           institution: entry.institution,
           program: entry.program,
           period: entry.period,
+          visible: entry.visible,
+          sortOrder: entry.sortOrder,
         };
   });
 
@@ -200,6 +224,10 @@ export function normalizeSiteContentForSave(content: SiteContent): SiteContent {
       : {}),
     services: content.services,
     seo: content.seo,
+    certifications: content.certifications,
+    achievements: content.achievements,
+    labels: content.labels,
+    systemPages: content.systemPages,
   };
 
   if (!content._comment?.trim()) delete base._comment;
@@ -231,6 +259,7 @@ export function validateSiteContentWithSections(
   const normalized = normalizeSiteContentForSave(content);
   const countsBySection: Record<AdminSectionId, number> = {
     projects: 0,
+    pages: 0,
     experience: 0,
     services: 0,
     profile: 0,
@@ -352,6 +381,8 @@ export function createNewProject(
     gallery: [],
     links: [],
     featured: true,
+    visible: true,
+    sortOrder: 0,
   };
 }
 
@@ -361,6 +392,8 @@ export function createNewExperience(): ExperienceItem {
     role: "",
     period: "",
     highlights: [""],
+    visible: true,
+    sortOrder: 0,
   };
 }
 
@@ -369,6 +402,8 @@ export function createNewEducation(): EducationItem {
     institution: "",
     program: "",
     period: "",
+    visible: true,
+    sortOrder: 0,
   };
 }
 
@@ -376,6 +411,27 @@ export function createNewService(): ServiceItem {
   return {
     title: "",
     description: "",
+    visible: true,
+    sortOrder: 0,
+  };
+}
+
+export function createNewCertification(): CertificationItem {
+  return {
+    title: "",
+    issuer: "",
+    period: "",
+    visible: true,
+    sortOrder: 0,
+  };
+}
+
+export function createNewAchievement(): AchievementItem {
+  return {
+    title: "",
+    description: "",
+    visible: true,
+    sortOrder: 0,
   };
 }
 
