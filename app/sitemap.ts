@@ -12,10 +12,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 1,
     },
-    ...content.projects.map((project) => ({
-      url: new URL(`/work/${project.slug}`, base).toString(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
+    ...content.projects
+      .filter((project) => project.visible)
+      .map((project) => ({
+        url: new URL(`/work/${project.slug}`, base).toString(),
+        changeFrequency: "monthly" as const,
+        priority: 0.8,
+      })),
+    ...content.pages
+      .filter((page) => page.visible)
+      .map((page) => ({
+        url: new URL(`/pages/${page.slug}`, base).toString(),
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      })),
   ];
 }

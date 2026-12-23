@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import type { Project } from "@/src/lib/content/schema";
+import type { Project, SiteContent } from "@/src/lib/content/schema";
 
 export function CaseStudyNavigation({
   previous,
   next,
+  labels,
 }: {
   previous: Project;
   next: Project;
+  labels: SiteContent["labels"];
 }) {
   return (
     <nav
@@ -20,7 +22,7 @@ export function CaseStudyNavigation({
       >
         <span className="eyebrow inline-flex items-center gap-2">
           <ArrowLeft aria-hidden="true" size={14} />
-          Previous
+          {labels.previous}
         </span>
         <span className="group-hover:text-accent mt-3 block text-lg transition-colors">
           {previous.title}
@@ -31,7 +33,7 @@ export function CaseStudyNavigation({
         className="group border-line hover:bg-wash rounded-md border p-5 text-left transition-colors md:text-right"
       >
         <span className="eyebrow inline-flex items-center gap-2">
-          Next
+          {labels.next}
           <ArrowRight aria-hidden="true" size={14} />
         </span>
         <span className="group-hover:text-accent mt-3 block text-lg transition-colors">

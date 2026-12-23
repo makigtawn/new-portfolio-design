@@ -15,30 +15,35 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const content = await getPublishedSiteContent();
-  const project = content.projects.find((item) => item.slug === slug);
+  const project = content.projects.find(
+    (item) => item.slug === slug && item.visible,
+  );
   if (!project) return { title: "Project not found" };
   const publicUrl = getPublicSiteUrl();
-  const socialImage = isRasterImagePath(project.cover.src)
-    ? { url: project.cover.src, alt: project.cover.alt }
+  const title = project.seo?.title ?? `${project.title} - Case study`;
+  const description = project.seo?.description ?? project.summary;
+  const preferredImage = project.seo?.ogImage ?? project.cover;
+  const socialImage = isRasterImagePath(preferredImage.src)
+    ? { url: preferredImage.src, alt: preferredImage.alt }
     : {
         url: content.seo.ogImage.src,
         alt: `${project.title} · ${content.profile.name}`,
       };
   return {
-    title: `${project.title} - Case study`,
-    description: project.summary,
+    title,
+    description,
     ...(publicUrl
       ? { alternates: { canonical: `/work/${project.slug}` } }
       : {}),
     openGraph: {
-      title: `${project.title} - Case study`,
-      description: project.summary,
+      title,
+      description,
       images: [socialImage],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${project.title} - Case study`,
-      description: project.summary,
+      title,
+      description,
       images: [socialImage],
     },
   };
@@ -47,7 +52,11 @@ export async function generateMetadata({
 export default async function ProjectPage({ params }: PageProps) {
   const { slug } = await params;
   const content = await getPublishedSiteContent();
-  const index = content.projects.findIndex((project) => project.slug === slug);
+  const visibleProjects = content.projects
+    .filter((project) => project.visible)
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const index = visibleProjects.findIndex((project) => project.slug === slug);
   if (index < 0) notFound();
   return <CaseStudyPageContent content={content} index={index} />;
 }

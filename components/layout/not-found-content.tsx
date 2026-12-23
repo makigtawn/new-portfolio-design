@@ -1,31 +1,34 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-// Next.js also renders this shared boundary when prerendering /_global-error.
-// Error UI must not query the database it may be reporting as unavailable.
-export function NotFoundContent() {
+import type { SiteContent } from "@/src/lib/content/schema";
+
+export function NotFoundContent({
+  copy,
+}: {
+  copy: SiteContent["systemPages"];
+}) {
   return (
     <>
       <main
         id="main-content"
         className="site-container mx-auto flex min-h-[calc(100svh-14rem)] flex-col justify-center py-20 md:py-24"
       >
-        <p className="eyebrow">404 / Page not found</p>
+        <p className="eyebrow">{copy.notFoundEyebrow}</p>
         <h1 className="mt-6 max-w-4xl text-[clamp(2.75rem,5.5vw,5.25rem)] leading-[1.1] font-normal tracking-[-0.07em]">
-          This page took a different turn.
+          {copy.notFoundTitle}
         </h1>
         <p className="text-muted mt-6 max-w-xl text-lg leading-relaxed">
-          The link may have moved or no longer exists. Return home or explore
-          selected work.
+          {copy.notFoundDescription}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/" className={buttonVariants()}>
-            Back home
+            {copy.homeButton}
           </Link>
           <Link
             href="/#work"
             className={buttonVariants({ variant: "outline" })}
           >
-            Selected work
+            {copy.workButton}
           </Link>
         </div>
       </main>

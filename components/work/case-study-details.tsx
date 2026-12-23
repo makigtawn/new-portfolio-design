@@ -1,13 +1,19 @@
 import { ArrowUpRight } from "lucide-react";
-import type { Project } from "@/src/lib/content/schema";
+import type { Project, SiteContent } from "@/src/lib/content/schema";
 
-export function CaseStudyDetails({ project }: { project: Project }) {
+export function CaseStudyDetails({
+  project,
+  labels,
+}: {
+  project: Project;
+  labels: SiteContent["labels"];
+}) {
   return (
     <div className="border-line mt-16 grid gap-12 border-t pt-12 md:mt-24 md:grid-cols-[minmax(12rem,0.55fr)_1fr] md:gap-14">
       <aside className="space-y-10">
         <div>
           <h2 className="text-muted text-sm font-medium tracking-[0.11em] uppercase">
-            Stack
+            {labels.stack}
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {project.stack.map((item) => (
@@ -23,7 +29,7 @@ export function CaseStudyDetails({ project }: { project: Project }) {
         {project.links.length ? (
           <div>
             <h2 className="text-muted text-sm font-medium tracking-[0.11em] uppercase">
-              Links
+              {labels.links}
             </h2>
             <ul className="mt-3 space-y-2">
               {project.links.map((link) => (
@@ -49,7 +55,7 @@ export function CaseStudyDetails({ project }: { project: Project }) {
             id="problem-heading"
             className="text-muted text-sm font-medium tracking-[0.11em] uppercase"
           >
-            The problem
+            {labels.problem}
           </h2>
           <p className="mt-4 max-w-3xl text-xl leading-relaxed tracking-tight md:text-2xl">
             {project.problem}
@@ -60,7 +66,7 @@ export function CaseStudyDetails({ project }: { project: Project }) {
             id="approach-heading"
             className="text-muted text-sm font-medium tracking-[0.11em] uppercase"
           >
-            The approach
+            {labels.approach}
           </h2>
           <p className="text-muted mt-4 max-w-3xl leading-relaxed">
             {project.approach}
@@ -71,7 +77,7 @@ export function CaseStudyDetails({ project }: { project: Project }) {
             id="outcome-heading"
             className="text-muted text-sm font-medium tracking-[0.11em] uppercase"
           >
-            The outcome
+            {labels.outcome}
           </h2>
           <p className="mt-4 max-w-3xl leading-relaxed">{project.outcome}</p>
           {project.metric ? (

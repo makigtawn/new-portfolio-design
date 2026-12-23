@@ -1,9 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import type { Project } from "@/src/lib/content/schema";
+import type { Project, SiteContent } from "@/src/lib/content/schema";
 
-export function CaseStudyHeader({ project }: { project: Project }) {
+export function CaseStudyHeader({
+  project,
+  labels,
+}: {
+  project: Project;
+  labels: SiteContent["labels"];
+}) {
   return (
     <div className="pt-10 md:pt-16">
       <Link
@@ -11,12 +17,12 @@ export function CaseStudyHeader({ project }: { project: Project }) {
         className="text-muted hover:text-accent inline-flex min-h-11 items-center gap-2 py-2 text-sm transition-colors"
       >
         <ArrowLeft aria-hidden="true" size={16} />
-        Selected work
+        {labels.backToWork}
       </Link>
       <div className="mt-10 grid gap-8 md:mt-16 md:grid-cols-[1fr_17rem] md:items-end">
         <div>
           <p className="eyebrow">
-            Case study <span aria-hidden="true">·</span> {project.year}
+            {labels.caseStudy} <span aria-hidden="true">·</span> {project.year}
           </p>
           <h1 className="mt-5 max-w-4xl text-[clamp(2.75rem,5.5vw,5.25rem)] leading-[1.1] font-normal tracking-[-0.07em]">
             {project.title}

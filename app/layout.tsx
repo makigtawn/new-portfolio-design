@@ -28,6 +28,14 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: content.seo.description,
     applicationName: content.profile.name,
+    ...(content.seo.favicon
+      ? {
+          icons: {
+            icon: content.seo.favicon.src,
+            shortcut: content.seo.favicon.src,
+          },
+        }
+      : {}),
     openGraph: {
       type: "website",
       locale: "en_US",
