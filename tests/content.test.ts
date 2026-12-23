@@ -61,6 +61,61 @@ describe("site content", () => {
     expect(content.education).toHaveLength(1);
   });
 
+  it("upgrades legacy content with complete CMS defaults", () => {
+    const content = parseSiteContent(readFileSync(sitePath, "utf8"));
+    expect(content.labels.backToTop).toBe("Back to top");
+    expect(content.systemPages.notFoundTitle).toBeTruthy();
+    expect(content.certifications).toEqual([]);
+    expect(content.achievements).toEqual([]);
+    expect(content.pages).toEqual([]);
+    expect(content.projects.every((project) => project.visible)).toBe(true);
+  });
+
+  it("accepts reusable custom pages and rejects duplicate page slugs", () => {
+    const content = parseSiteContent(readFileSync(sitePath, "utf8"));
+    const page = {
+      slug: "about-studio",
+      title: "About the studio",
+      description: "A reusable public page.",
+      visible: true,
+      includeInNavigation: true,
+      sortOrder: 0,
+      seo: { title: "About the studio" },
+      blocks: [
+        {
+          id: "intro",
+          title: "Introduction",
+          body: "Page content managed from PostgreSQL.",
+          layout: "text" as const,
+          background: "background" as const,
+          visible: true,
+          sortOrder: 0,
+        },
+      ],
+    };
+    expect(
+      parseSiteContent(JSON.stringify({ ...content, pages: [page] })).pages[0]
+        ?.blocks[0]?.title,
+    ).toBe("Introduction");
+    expect(() =>
+      parseSiteContent(JSON.stringify({ ...content, pages: [page, page] })),
+    ).toThrow(/page slugs/i);
+  });
+
+  it("requires at least one visible featured project", () => {
+    const parsed = parseSiteContent(readFileSync(sitePath, "utf8"));
+    const hidden = {
+      ...parsed,
+      projects: parsed.projects.map((project) => ({
+        ...project,
+        visible: false,
+      })),
+    };
+    expect(() => parseSiteContent(JSON.stringify(hidden))).toThrow(
+      /visible project/i,
+    );
+  });
+
   it("requires testimonial consent before publication", () => {
     const parsed = JSON.parse(readFileSync(sitePath, "utf8")) as Record<
       string,

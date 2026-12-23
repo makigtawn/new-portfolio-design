@@ -8,32 +8,27 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-enum ContentStatus {
-  draft
-  published
-}
-
 model SiteDocument {
-  id          String   @id @default("site")
-  content     Json
+  id               String        @id @default("site")
+  content          Json
+  status           ContentStatus @default(draft)
+  version          Int           @default(1)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  publishedAt      DateTime?
   publishedContent Json?
-  status      ContentStatus @default(draft)
-  version     Int      @default(1)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  publishedAt DateTime?
-  revisions   Revision[]
+  revisions        Revision[]
 }
 
 model Revision {
-  id          String   @id @default(cuid())
-  entityType  String
-  snapshot    Json
-  note        String?
-  actorId     String
-  createdAt   DateTime @default(now())
-  documentId  String
-  document    SiteDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  id         String       @id @default(cuid())
+  entityType String
+  snapshot   Json
+  note       String?
+  actorId    String
+  createdAt  DateTime     @default(now())
+  documentId String
+  document   SiteDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
   @@index([documentId, createdAt])
 }
@@ -63,7 +58,12 @@ model Media {
   focalY      Float    @default(0.5)
   variants    Json?
   blurDataUrl String?
-  data        Bytes?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  data        Bytes?
+}
+
+enum ContentStatus {
+  draft
+  published
 }
