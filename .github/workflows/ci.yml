@@ -27,6 +27,7 @@ jobs:
     # GitHub waits for the PostgreSQL service health check before running steps.
     env:
       DATABASE_URL: postgresql://theme_test:theme-test-local-only@127.0.0.1:55439/theme_test
+      DIRECT_URL: postgresql://theme_test:theme-test-local-only@127.0.0.1:55439/theme_test
       TEST_DATABASE_URL: postgresql://theme_test:theme-test-local-only@127.0.0.1:55439/theme_test
     steps:
       - uses: actions/checkout@v5
