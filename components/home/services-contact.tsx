@@ -155,6 +155,12 @@ export function ServicesContact({
                 ))}
               </nav>
             </div>
+            <a
+              href="#top"
+              className="text-paper mt-8 inline-flex min-h-11 items-center py-1.5 text-sm transition-colors hover:underline"
+            >
+              {content.labels.backToTop}
+            </a>
             <FooterBottom
               name={content.profile.name}
               location={content.profile.location}

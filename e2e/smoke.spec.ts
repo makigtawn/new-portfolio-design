@@ -70,7 +70,13 @@ test("mobile navigation popover opens inside viewport and closes on Escape", asy
   expect(box).not.toBeNull();
   expect(box!.y).toBeGreaterThan(40);
   expect(box!.y + box!.height).toBeLessThan(844);
-  await expect(menu.getByRole("link")).toHaveCount(3);
+  await expect(menu.getByRole("link")).toHaveText([
+    "Work",
+    "About",
+    "Skills",
+    "Services",
+    "Contact",
+  ]);
   await page.keyboard.press("Escape");
   await expect(menu).not.toBeVisible();
   await menuButton.click();
