@@ -32,7 +32,10 @@ export function SiteFooter({
   section,
   navigation,
 }: {
-  profile: Pick<Profile, "name" | "email" | "socials" | "location" | "timezone">;
+  profile: Pick<
+    Profile,
+    "name" | "email" | "socials" | "location" | "timezone"
+  >;
   section?: { title: string; subtitle: string };
   navigation?: SiteContent["navigation"];
 }) {

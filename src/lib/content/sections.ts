@@ -91,7 +91,9 @@ export function getNavigation(content: SiteContent) {
   ];
   const navigation = [...configured];
   for (const item of requiredSectionLinks) {
-    if (!navigation.some((configuredItem) => configuredItem.href === item.href)) {
+    if (
+      !navigation.some((configuredItem) => configuredItem.href === item.href)
+    ) {
       navigation.push({
         ...item,
         visible: true,

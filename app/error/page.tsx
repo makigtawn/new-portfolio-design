@@ -40,9 +40,7 @@ export default async function ErrorPage() {
           </Link>
         </div>
       </main>
-      <SiteFooter
-        profile={content.profile}
-      />
+      <SiteFooter profile={content.profile} />
     </>
   );
 }

@@ -24,9 +24,7 @@ export default function GlobalError({
             The website could not load its published content. Please try again
             later.
           </p>
-          <p role="alert">
-            Error: {error.message || "Unknown error"}
-          </p>
+          <p role="alert">Error: {error.message || "Unknown error"}</p>
           <p>
             If you manage this website, check the server’s database
             configuration and connection logs.

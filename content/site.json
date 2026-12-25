@@ -51,7 +51,12 @@
     { "label": "Work", "href": "/#work", "visible": true, "sortOrder": 0 },
     { "label": "About", "href": "/#about", "visible": true, "sortOrder": 1 },
     { "label": "Skills", "href": "/#skills", "visible": true, "sortOrder": 2 },
-    { "label": "Services", "href": "/#services", "visible": true, "sortOrder": 3 },
+    {
+      "label": "Services",
+      "href": "/#services",
+      "visible": true,
+      "sortOrder": 3
+    },
     { "label": "Contact", "href": "/#contact", "visible": true, "sortOrder": 4 }
   ],
   "sections": [
